@@ -1000,7 +1000,7 @@ const { data: restaurants, error: restaurantError } =
 })();
 
 // START ROLE-BASED DASHBOARD CONTROL
-async function applyRoleVisibility(user) {
+async function applyRoleVisibility(user, verifiedRole = null) {
   const authPanel =
     document.getElementById("auth-panel");
 
@@ -1053,11 +1053,27 @@ async function applyRoleVisibility(user) {
   }
 
   // Read the user's role from Supabase.
+  let role = verifiedRole;
+
+if (!role) {
   const { data: profile, error } = await supabaseClient
     .from("profiles")
     .select("role")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (error || !profile?.role) {
+    console.error("Could not verify account role:", error);
+    if (authPanel) authPanel.hidden = true;
+    hideAllProtectedPanels();
+    alert("Your account role could not be verified. Please contact support.");
+    return;
+  }
+
+  role = profile.role;
+}
+
+role = String(role).toLowerCase().trim();
 
   if (error || !profile?.role) {
     console.error("Could not verify account role:", error);
