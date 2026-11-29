@@ -407,6 +407,59 @@ const restaurantOrdersList =
 const restaurantDashboardBack =
   document.getElementById("restaurant-dashboard-back");
 
+// RESTAURANT FOOD PHOTO PREVIEW
+const restaurantItemImage =
+  document.getElementById("restaurant-item-image");
+
+const restaurantItemPreview =
+  document.getElementById("restaurant-item-preview");
+
+let restaurantSelectedPhotoUrl = null;
+
+restaurantItemImage.addEventListener("change", () => {
+  const file = restaurantItemImage.files[0];
+
+  // Clear previous preview
+  if (restaurantSelectedPhotoUrl) {
+    URL.revokeObjectURL(restaurantSelectedPhotoUrl);
+    restaurantSelectedPhotoUrl = null;
+  }
+
+  restaurantItemPreview.hidden = true;
+  restaurantItemPreview.removeAttribute("src");
+
+  if (!file) return;
+
+  // Check image format
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert("Please select a JPG, PNG or WebP image.");
+    restaurantItemImage.value = "";
+    return;
+  }
+
+  // Check maximum size: 5 MB
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be smaller than 5 MB.");
+    restaurantItemImage.value = "";
+    return;
+  }
+
+  // Display selected photo
+  restaurantSelectedPhotoUrl =
+    URL.createObjectURL(file);
+
+  restaurantItemPreview.src =
+    restaurantSelectedPhotoUrl;
+
+  restaurantItemPreview.hidden = false;
+});
+
 restaurantDashboardButton.addEventListener(
   "click",
   loadRestaurantDashboard
