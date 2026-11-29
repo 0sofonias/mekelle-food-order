@@ -217,13 +217,6 @@ async function updateAuthPanel() {
 
 updateAuthPanel();
 
-// Keep the interface synchronized with login/logout
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  setTimeout(() => {
-    applyRoleVisibility(session?.user ?? null);
-  }, 0);
-});
-
 // SEARCH RESTAURANTS
 document.getElementById("search").addEventListener(
   "input",
