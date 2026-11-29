@@ -413,6 +413,174 @@ const restaurantBranchSelect =
 
 let restaurantOwnerBranches = [];
 
+// CURRENTLY SELECTED RESTAURANT BRANCH
+let selectedRestaurantBranchId = null;
+
+// ADD FOOD CATEGORY
+const addCategoryButton =
+  document.getElementById("restaurant-add-category");
+
+const newCategoryInput =
+  document.getElementById("restaurant-new-category");
+
+addCategoryButton.addEventListener("click", async () => {
+  const categoryName = newCategoryInput.value.trim();
+
+  if (!selectedRestaurantBranchId) {
+    restaurantDashboardMessage.textContent =
+      "Please select a restaurant branch first.";
+    return;
+  }
+
+  if (!categoryName) {
+    restaurantDashboardMessage.textContent =
+      "Please enter a category name.";
+    return;
+  }
+
+  addCategoryButton.disabled = true;
+
+  try {
+    const { error } = await supabaseClient
+      .from("menu_categories")
+      .insert({
+        restaurant_id: selectedRestaurantBranchId,
+        name: categoryName
+      });
+
+    if (error) throw error;
+
+    newCategoryInput.value = "";
+
+    restaurantDashboardMessage.textContent =
+      "Food category added successfully.";
+
+    restaurantBranchSelect.dispatchEvent(
+      new Event("change")
+    );
+
+  } catch (error) {
+    restaurantDashboardMessage.textContent =
+      "Could not add category: " + error.message;
+  } finally {
+    addCategoryButton.disabled = false;
+  }
+});
+
+// HANDLE BRANCH SELECTION
+restaurantBranchSelect.addEventListener("change", async () => {
+  selectedRestaurantBranchId =
+    restaurantBranchSelect.value || null;
+
+  if (!selectedRestaurantBranchId) {
+    restaurantDashboardMessage.textContent =
+      "Please select a restaurant branch to manage its menu.";
+    return;
+  }
+
+  const selectedBranch = restaurantOwnerBranches.find(
+    branch => branch.id === selectedRestaurantBranchId
+  );
+
+  if (!selectedBranch) return;
+
+  restaurantDashboardMessage.textContent =
+    "Managing menu for: " + selectedBranch.name;
+   // LOAD CATEGORIES FOR THE SELECTED BRANCH
+const categorySelect =
+  document.getElementById("restaurant-item-category");
+
+categorySelect.replaceChildren();
+
+const defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.textContent = "No category";
+
+categorySelect.appendChild(defaultOption);
+
+const { data: categories, error: categoriesError } =
+  await supabaseClient
+    .from("menu_categories")
+    .select("id, name")
+    .eq("restaurant_id", selectedRestaurantBranchId)
+    .order("name");
+
+if (categoriesError) {
+  restaurantDashboardMessage.textContent =
+    "Could not load categories: " + categoriesError.message;
+  return;
+}
+
+for (const category of categories || []) {
+  const option = document.createElement("option");
+  option.value = category.id;
+  option.textContent = category.name;
+
+  categorySelect.appendChild(option);
+}
+
+// LOAD FOOD ITEMS FOR THE SELECTED BRANCH
+const menuItemsContainer =
+  document.getElementById("restaurant-menu-items");
+
+menuItemsContainer.textContent = "Loading food items...";
+
+const { data: items, error: itemsError } =
+  await supabaseClient
+    .from("menu_items")
+    .select("id, name, description, price, image_url, is_available")
+    .eq("restaurant_id", selectedRestaurantBranchId)
+    .order("name");
+
+if (itemsError) {
+  menuItemsContainer.textContent =
+    "Could not load food items: " + itemsError.message;
+  return;
+}
+
+menuItemsContainer.replaceChildren();
+
+if (!items || items.length === 0) {
+  menuItemsContainer.textContent =
+    "No food items have been added to this branch yet.";
+} else {
+  for (const item of items) {
+    const card = document.createElement("article");
+
+    const name = document.createElement("h4");
+    name.textContent = item.name;
+
+    const price = document.createElement("p");
+    price.textContent =
+      Number(item.price).toLocaleString() + " ETB";
+
+    const availability = document.createElement("p");
+    availability.textContent =
+      item.is_available ? "Available" : "Unavailable";
+
+    card.append(name, price, availability);
+
+    if (item.description) {
+      const description = document.createElement("p");
+      description.textContent = item.description;
+      card.appendChild(description);
+    }
+
+    if (item.image_url) {
+      const photo = document.createElement("img");
+      photo.src = item.image_url;
+      photo.alt = item.name;
+      photo.style.cssText =
+        "width:120px;height:100px;object-fit:cover;border-radius:8px;";
+      card.appendChild(photo);
+    }
+
+    menuItemsContainer.appendChild(card);
+  }
+}
+   
+});
+
 // RESTAURANT FOOD PHOTO PREVIEW
 const restaurantItemImage =
   document.getElementById("restaurant-item-image");
