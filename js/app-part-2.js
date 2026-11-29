@@ -407,6 +407,12 @@ const restaurantOrdersList =
 const restaurantDashboardBack =
   document.getElementById("restaurant-dashboard-back");
 
+// RESTAURANT BRANCH SELECTION
+const restaurantBranchSelect =
+  document.getElementById("restaurant-branch-select");
+
+let restaurantOwnerBranches = [];
+
 // RESTAURANT FOOD PHOTO PREVIEW
 const restaurantItemImage =
   document.getElementById("restaurant-item-image");
