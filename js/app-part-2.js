@@ -548,9 +548,6 @@ if (!items || items.length === 0) {
 for (const item of items) {
   const card = document.createElement("article");
 
-  card.style.cssText =
-    "background:#fff;color:#222;padding:14px;margin:12px 0;border:1px solid #ddd;border-radius:10px;";
-
   const name = document.createElement("h4");
   name.textContent = item.name;
 
@@ -579,71 +576,8 @@ for (const item of items) {
     card.appendChild(photo);
   }
 
-  // EDIT FOOD ITEM BUTTON
-  const editButton = document.createElement("button");
-  editButton.type = "button";
-  editButton.textContent = "Edit Food";
-
-  editButton.addEventListener("click", async () => {
-    const newName = prompt("Enter food name:", item.name);
-
-    if (newName === null) return;
-
-    if (!newName.trim()) {
-      alert("Food name cannot be empty.");
-      return;
-    }
-
-    const newPriceInput = prompt(
-      "Enter food price in ETB:",
-      item.price
-    );
-
-    if (newPriceInput === null) return;
-
-    const newPrice = Number(newPriceInput);
-
-    if (!Number.isFinite(newPrice) || newPrice <= 0) {
-      alert("Please enter a valid price.");
-      return;
-    }
-
-    editButton.disabled = true;
-
-    restaurantDashboardMessage.textContent =
-      "Updating food item...";
-
-    try {
-      const { error } = await supabaseClient
-        .from("menu_items")
-        .update({
-          name: newName.trim(),
-          price: newPrice
-        })
-        .eq("id", item.id)
-        .eq("restaurant_id", selectedRestaurantBranchId);
-
-      if (error) throw error;
-
-      restaurantDashboardMessage.textContent =
-        "Food item updated successfully.";
-
-      restaurantBranchSelect.dispatchEvent(
-        new Event("change")
-      );
-
-    } catch (error) {
-      restaurantDashboardMessage.textContent =
-        "Could not update food item: " + error.message;
-
-      editButton.disabled = false;
-    }
-  });
-
-  card.appendChild(editButton);
-
   menuItemsContainer.appendChild(card);
-}   
+}
 
 // RESTAURANT FOOD PHOTO PREVIEW
 const restaurantItemImage =
