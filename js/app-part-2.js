@@ -518,6 +518,31 @@ async function loadRestaurantDashboard() {
       return;
     }
 
+     // LOAD APPROVED RESTAURANT BRANCHES
+restaurantOwnerBranches = approvedRestaurants;
+
+restaurantBranchSelect.replaceChildren();
+
+const branchPlaceholder = document.createElement("option");
+branchPlaceholder.value = "";
+branchPlaceholder.textContent = "Select a restaurant branch";
+
+restaurantBranchSelect.appendChild(branchPlaceholder);
+
+for (const branch of restaurantOwnerBranches) {
+  const option = document.createElement("option");
+
+  option.value = branch.id;
+  option.textContent = branch.name;
+
+  restaurantBranchSelect.appendChild(option);
+}
+
+restaurantBranchSelect.value = "";
+
+     // SHOW MENU MANAGEMENT
+document.getElementById("restaurant-menu-section").hidden = false;
+
     restaurantDashboardMessage.textContent =
       "Your restaurant orders";
 
