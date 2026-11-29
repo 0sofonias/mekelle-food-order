@@ -2148,7 +2148,7 @@ async function saveAdminPricingSettings() {
     lastUserId = user.id;
       lastRole = role;
 
-      await applyRoleVisibility(user);
+      await applyRoleVisibility(user, role);
 
       // Load admin dashboard data once.
      if (role === "admin") {
