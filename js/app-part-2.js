@@ -137,7 +137,7 @@ authForm.addEventListener("submit", async (event) => {
       phone: phone
     },
     emailRedirectTo:
-      "https://mekelle-food-order.sophniasebuy.workers.dev"
+  "https://development-mekelle-food-order.sophniasebuy.workers.dev"
   }
 });
       if (error) throw error;
