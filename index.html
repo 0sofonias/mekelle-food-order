@@ -45,12 +45,117 @@
 
 <!-- RESTAURANT DASHBOARD -->
 <section id="restaurant-dashboard-panel" class="container" hidden>
+
   <h2>🏪 Restaurant Dashboard</h2>
-  <p id="restaurant-dashboard-message" role="status" aria-live="polite"></p>
-  <div id="restaurant-orders-list"></div>
-  <button id="restaurant-dashboard-back" type="button">
+
+  <p id="restaurant-dashboard-message"
+     role="status"
+     aria-live="polite"></p>
+
+  <!-- MENU MANAGEMENT -->
+  <section id="restaurant-menu-section" hidden>
+
+    <h3>🍽️ Menu Management</h3>
+
+    <!-- ADD CATEGORY -->
+    <div>
+      <h4>Add Food Category</h4>
+
+      <input
+        type="text"
+        id="restaurant-new-category"
+        placeholder="Category name"
+      >
+
+      <button
+        type="button"
+        id="restaurant-add-category"
+      >
+        Add Category
+      </button>
+    </div>
+
+    <hr>
+
+    <!-- ADD FOOD ITEM -->
+    <div>
+      <h4>Add New Food Item</h4>
+
+      <input
+        type="text"
+        id="restaurant-item-name"
+        placeholder="Food name"
+      >
+
+      <textarea
+        id="restaurant-item-description"
+        placeholder="Food description"
+      ></textarea>
+
+      <input
+        type="number"
+        id="restaurant-item-price"
+        placeholder="Price in ETB"
+        min="0"
+        step="0.01"
+      >
+
+      <select id="restaurant-item-category">
+        <option value="">No category</option>
+      </select>
+
+      <label for="restaurant-item-image">
+  Select Food Photo
+</label>
+
+<input
+  type="file"
+  id="restaurant-item-image"
+  accept="image/*"
+>
+
+     <img
+  id="restaurant-item-preview"
+  alt="Food photo preview"
+  hidden
+  style="width:150px;height:120px;object-fit:cover;border-radius:10px;"
+> 
+
+img id="restaurant-item-preview"
+
+      <button
+        type="button"
+        id="restaurant-add-item"
+      >
+        Add Food Item
+      </button>
+    </div>
+
+    <hr>
+
+    <!-- EXISTING FOOD ITEMS -->
+    <h4>Your Food Items</h4>
+
+    <div id="restaurant-menu-items"></div>
+
+  </section>
+
+  <!-- ORDER MANAGEMENT -->
+  <section id="restaurant-orders-section">
+
+    <h3>📦 Restaurant Orders</h3>
+
+    <div id="restaurant-orders-list"></div>
+
+  </section>
+
+  <button
+    id="restaurant-dashboard-back"
+    type="button"
+  >
     ← Back to Restaurants
   </button>
+
 </section>
 
 <!-- ADMIN DASHBOARD -->
