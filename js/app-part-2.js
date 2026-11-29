@@ -582,6 +582,62 @@ for (const item of items) {
 } // Closes the else block
 
 }); // Closes the branch selection event listener
+
+// EDIT RESTAURANT FOOD ITEM
+async function editRestaurantFoodItem(item) {
+  const newName = prompt(
+    "Enter food name:",
+    item.name
+  );
+
+  if (newName === null) return;
+
+  if (!newName.trim()) {
+    alert("Food name cannot be empty.");
+    return;
+  }
+
+  const newPriceInput = prompt(
+    "Enter food price in ETB:",
+    item.price
+  );
+
+  if (newPriceInput === null) return;
+
+  const newPrice = Number(newPriceInput);
+
+  if (!Number.isFinite(newPrice) || newPrice <= 0) {
+    alert("Please enter a valid price.");
+    return;
+  }
+
+  try {
+    restaurantDashboardMessage.textContent =
+      "Updating food item...";
+
+    const { error } = await supabaseClient
+      .from("menu_items")
+      .update({
+        name: newName.trim(),
+        price: newPrice
+      })
+      .eq("id", item.id)
+      .eq("restaurant_id", selectedRestaurantBranchId);
+
+    if (error) throw error;
+
+    restaurantDashboardMessage.textContent =
+      "Food item updated successfully.";
+
+    restaurantBranchSelect.dispatchEvent(
+      new Event("change")
+    );
+
+  } catch (error) {
+    restaurantDashboardMessage.textContent =
+      "Could not update food item: " + error.message;
+  }
+}
    
 // RESTAURANT FOOD PHOTO PREVIEW
 const restaurantItemImage =
