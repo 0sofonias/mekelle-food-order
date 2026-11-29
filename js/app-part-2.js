@@ -852,6 +852,8 @@ for (const branch of restaurantOwnerBranches) {
 
 restaurantBranchSelect.value = "";
 
+selectedRestaurantBranchId = null;     
+
      // SHOW MENU MANAGEMENT
 document.getElementById("restaurant-menu-section").hidden = false;
 
