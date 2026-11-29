@@ -579,6 +579,10 @@ for (const item of items) {
   menuItemsContainer.appendChild(card);
 }
 
+} // Closes the else block
+
+}); // Closes the branch selection event listener
+   
 // RESTAURANT FOOD PHOTO PREVIEW
 const restaurantItemImage =
   document.getElementById("restaurant-item-image");
