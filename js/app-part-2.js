@@ -698,6 +698,29 @@ addFoodItemButton.addEventListener("click", async () => {
         "." +
         extension;
 
+       // CHECK RESTAURANT OWNER SESSION
+const { data: sessionCheck, error: sessionCheckError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionCheckError) {
+  throw new Error(
+    "Session check failed: " + sessionCheckError.message
+  );
+}
+
+if (!sessionCheck.session) {
+  throw new Error(
+    "Your login session has expired. Please sign in again."
+  );
+}
+
+console.log("Storage upload diagnostic:", {
+  project: SUPABASE_URL,
+  userId: sessionCheck.session.user.id,
+  restaurantId: selectedRestaurantBranchId,
+  authenticated: true
+});
+
       const { error: uploadError } =
         await supabaseClient.storage
           .from("food-images")
