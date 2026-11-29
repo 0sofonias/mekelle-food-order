@@ -634,6 +634,150 @@ restaurantItemImage.addEventListener("change", () => {
   restaurantItemPreview.hidden = false;
 });
 
+// ADD FOOD ITEM WITH PHOTO UPLOAD
+const addFoodItemButton =
+  document.getElementById("restaurant-add-item");
+
+addFoodItemButton.addEventListener("click", async () => {
+  const name =
+    document.getElementById("restaurant-item-name").value.trim();
+
+  const description =
+    document.getElementById("restaurant-item-description").value.trim();
+
+  const price =
+    Number(document.getElementById("restaurant-item-price").value);
+
+  const categoryId =
+    document.getElementById("restaurant-item-category").value || null;
+
+  const imageFile =
+    restaurantItemImage.files[0];
+
+  if (!selectedRestaurantBranchId) {
+    restaurantDashboardMessage.textContent =
+      "Please select a restaurant branch first.";
+    return;
+  }
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
+    restaurantDashboardMessage.textContent =
+      "Enter a food name and a valid price.";
+    return;
+  }
+
+  addFoodItemButton.disabled = true;
+  restaurantDashboardMessage.textContent =
+    "Adding food item...";
+
+  let uploadedImagePath = null;
+
+  try {
+    let imageUrl = null;
+
+    // UPLOAD FOOD PHOTO
+    if (imageFile) {
+      const extension = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      }[imageFile.type];
+
+      if (!extension) {
+        throw new Error("Please select a JPG, PNG or WebP image.");
+      }
+
+      if (imageFile.size > 5 * 1024 * 1024) {
+        throw new Error("The photo must be smaller than 5 MB.");
+      }
+
+      uploadedImagePath =
+        selectedRestaurantBranchId +
+        "/" +
+        crypto.randomUUID() +
+        "." +
+        extension;
+
+      const { error: uploadError } =
+        await supabaseClient.storage
+          .from("food-images")
+          .upload(uploadedImagePath, imageFile, {
+            contentType: imageFile.type,
+            cacheControl: "3600",
+            upsert: false
+          });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } =
+        supabaseClient.storage
+          .from("food-images")
+          .getPublicUrl(uploadedImagePath);
+
+      imageUrl = publicUrlData.publicUrl;
+    }
+
+    // SAVE FOOD ITEM IN DATABASE
+    const { error: insertError } =
+      await supabaseClient
+        .from("menu_items")
+        .insert({
+          restaurant_id: selectedRestaurantBranchId,
+          category_id: categoryId,
+          name: name,
+          description: description || null,
+          price: price,
+          image_url: imageUrl,
+          is_available: true
+        });
+
+    if (insertError) throw insertError;
+
+    // CLEAR FORM
+    document.getElementById("restaurant-item-name").value = "";
+    document.getElementById("restaurant-item-description").value = "";
+    document.getElementById("restaurant-item-price").value = "";
+    document.getElementById("restaurant-item-category").value = "";
+
+    restaurantItemImage.value = "";
+
+    if (restaurantSelectedPhotoUrl) {
+      URL.revokeObjectURL(restaurantSelectedPhotoUrl);
+      restaurantSelectedPhotoUrl = null;
+    }
+
+    restaurantItemPreview.hidden = true;
+    restaurantItemPreview.removeAttribute("src");
+
+    restaurantDashboardMessage.textContent =
+      "Food item added successfully.";
+
+    // REFRESH SELECTED BRANCH MENU
+    restaurantBranchSelect.dispatchEvent(
+      new Event("change")
+    );
+
+  } catch (error) {
+    // REMOVE UPLOADED PHOTO IF DATABASE SAVE FAILED
+    if (uploadedImagePath) {
+      const { error: cleanupError } =
+        await supabaseClient.storage
+          .from("food-images")
+          .remove([uploadedImagePath]);
+
+      if (cleanupError) {
+        console.error("Photo cleanup failed:", cleanupError);
+      }
+    }
+
+    restaurantDashboardMessage.textContent =
+      "Could not add food item: " + error.message;
+
+  } finally {
+    addFoodItemButton.disabled = false;
+  }
+});
+
 restaurantDashboardButton.addEventListener(
   "click",
   loadRestaurantDashboard
