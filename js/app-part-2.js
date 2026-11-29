@@ -576,6 +576,18 @@ for (const item of items) {
     card.appendChild(photo);
   }
 
+// EDIT FOOD ITEM BUTTON
+const editButton = document.createElement("button");
+
+editButton.type = "button";
+editButton.textContent = "Edit Food";
+
+editButton.addEventListener("click", () => {
+  editRestaurantFoodItem(item);
+});
+
+card.appendChild(editButton);
+   
   menuItemsContainer.appendChild(card);
 }
 
