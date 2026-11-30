@@ -1230,44 +1230,50 @@ role = String(role).toLowerCase().trim();
 
                   } else if (isRestaurant) {
 
-          const restaurantPanel =
-            document.getElementById("restaurant-dashboard-panel");
+  const restaurantPanel =
+    document.getElementById("restaurant-dashboard-panel");
 
-          const restaurantMessage =
-            document.getElementById("restaurant-dashboard-message");
+  const restaurantMessage =
+    document.getElementById("restaurant-dashboard-message");
 
-          if (tab === "Orders") {
+  if (restaurantPanel) {
+    restaurantPanel.hidden = false;
+    restaurantPanel.style.scrollMarginTop = "90px";
+  }
 
-            if (typeof loadRestaurantDashboard === "function") {
-              loadRestaurantDashboard();
+  if (tab === "Orders") {
 
-            } else if (restaurantMessage) {
-              restaurantMessage.textContent =
-                "Restaurant orders system is not available.";
-            }
+    if (typeof loadRestaurantDashboard === "function") {
+      loadRestaurantDashboard();
+    }
 
-          } else {
+  } else if (tab === "Menu") {
 
-            if (restaurantPanel) {
-              restaurantPanel.hidden = false;
-            }
+    if (restaurantMessage) {
+      restaurantMessage.textContent = "";
+    }
 
-            if (restaurantMessage) {
-              restaurantMessage.textContent =
-                tab + " section is coming soon.";
-            }
-          }
+    const menuSection =
+      document.getElementById("restaurant-menu-section");
 
-          if (restaurantPanel) {
-            restaurantPanel.style.scrollMarginTop = "90px";
+    if (menuSection) {
+      menuSection.hidden = false;
+    }
 
-            restaurantPanel.scrollIntoView({
-              behavior: "smooth",
-              block: "start"
-            });
-          }
+  } else {
 
-            } else if (isRider) {
+    if (restaurantMessage) {
+      restaurantMessage.textContent =
+        tab + " section is coming soon.";
+    }
+  }
+
+  if (restaurantPanel) {
+    restaurantPanel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
 
         const riderPanel =
           document.getElementById("mfo-rider-dashboard");
