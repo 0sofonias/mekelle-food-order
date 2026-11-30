@@ -43,7 +43,7 @@ function updateAuthFields() {
   authOtpGroup.style.display = "none";
 
   authName.required = isSignup;
-  authPhone.required = isSignup;
+  authPhone.required = isPhone;
   authEmail.required = !isPhone;
   authPassword.required = true;
 
