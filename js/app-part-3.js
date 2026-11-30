@@ -1268,12 +1268,12 @@ role = String(role).toLowerCase().trim();
     }
   }
 
-  if (restaurantPanel) {
-    restaurantPanel.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
+if (tab === "Overview" && restaurantPanel) {
+  restaurantPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
 
         const riderPanel =
           document.getElementById("mfo-rider-dashboard");
