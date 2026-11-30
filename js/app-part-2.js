@@ -108,15 +108,20 @@ authForm.addEventListener("submit", async (event) => {
         throw new Error("Enter your email and password.");
       }
 
-      const { error } =
-        await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
+      const { data, error } =
+  await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
 
-      if (error) throw error;
+if (error) throw error;
 
-      authMessage.textContent = "Signed in successfully.";
+authMessage.textContent = "Signed in successfully.";
+
+// Open the correct dashboard immediately after login.
+if (data.user && typeof applyRoleVisibility === "function") {
+  await applyRoleVisibility(data.user);
+}
     }
 
     // EMAIL REGISTRATION
