@@ -592,8 +592,6 @@ if (window.supabaseClient) {
   });
 }
 
-loadDeliveries();
-
 })();
 
 // =====================================================
@@ -917,7 +915,6 @@ const { data: restaurants, error: restaurantError } =
     });
   }
 
-  loadDispatchOrders();
 })();  
 
 // TEMPORARY DEVELOPMENT TEST PAYMENT BUTTON
