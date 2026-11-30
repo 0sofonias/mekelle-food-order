@@ -34,8 +34,8 @@ function updateAuthFields() {
   authNameGroup.style.display =
     isSignup ? "block" : "none";
 
-  authPhoneGroup.style.display =
-    isSignup ? "block" : "none";
+  authPhoneGroup.style.display = 
+    isPhone ? "block" : "none";
 
   authEmailGroup.style.display =
     isPhone ? "none" : "block";
@@ -45,7 +45,7 @@ function updateAuthFields() {
   authName.required = isSignup;
   authPhone.required = isSignup;
   authEmail.required = !isPhone;
-  authPassword.required = !isPhone;
+  authPassword.required = true;
 
   authPassword.autocomplete =
     isSignup ? "new-password" : "current-password";
