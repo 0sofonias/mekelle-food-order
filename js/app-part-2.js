@@ -170,47 +170,43 @@ if (profileError) {
     }
 
     // PHONE REGISTRATION
-    else {
-      if (!fullName || !phone) {
-        throw new Error(
-          "Please enter your full name and phone number."
-        );
-      }
-
-      const { error } =
-        await supabaseClient.auth.signInWithOtp({
-          phone,
-          options: {
-            data: {
-              full_name: fullName,
-              phone: phone
-            },
-            shouldCreateUser: true
-          }
-        });
-
-      if (error) throw error;
-
-      authOtpGroup.style.display = "block";
-      authOtp.required = true;
-
-      authMessage.textContent =
-        "SMS code requested. Enter the code sent to your phone.";
-    }
-
-  } catch (error) {
-    authMessage.textContent = error.message;
-  } finally {
-    authSubmit.disabled = false;
-
-    authSubmit.textContent =
-      authMode === "signin"
-        ? "Sign In"
-        : method === "phone"
-          ? "Send SMS Code"
-          : "Create Account";
+else {
+  if (!fullName || !phone) {
+    throw new Error(
+      "Please enter your full name and phone number."
+    );
   }
-});
+
+  if (password.length < 8) {
+    throw new Error(
+      "Password must contain at least 8 characters."
+    );
+  }
+
+  const { data, error } =
+    await supabaseClient.functions.invoke(
+      "phone-register",
+      {
+        body: {
+          phone: phone,
+          password: password,
+          full_name: fullName
+        }
+      }
+    );
+
+  if (error) throw error;
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  authOtpGroup.style.display = "none";
+  authOtp.required = false;
+
+  authMessage.textContent =
+    "Account created successfully! You can now sign in using your phone number and password.";
+}
 
 // FIX SHOW OR HIDE PASSWORD
 passwordToggle.onclick = function (event) {
