@@ -1000,7 +1000,7 @@ const { data: restaurants, error: restaurantError } =
 })();
 
 // START ROLE-BASED DASHBOARD CONTROL
-async function applyRoleVisibility(user, verifiedRole = null) {
+window.applyRoleVisibility = async function(user, verifiedRole = null) {
   const authPanel =
     document.getElementById("auth-panel");
 
@@ -1074,23 +1074,6 @@ if (!role) {
 }
 
 role = String(role).toLowerCase().trim();
-
-  if (error || !profile?.role) {
-    console.error("Could not verify account role:", error);
-
-    if (authPanel) authPanel.hidden = true;
-
-    hideAllProtectedPanels();
-
-    alert(
-      "Your account role could not be verified. Please contact support."
-    );
-
-    return;
-  }
-
-  const role =
-    String(profile.role).toLowerCase().trim();
 
   const isAdmin =
     role === "admin";
