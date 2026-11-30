@@ -55,8 +55,8 @@ function updateAuthFields() {
 
   authSubmit.textContent =
     isSignup
-      ? (isPhone ? "Send SMS Code" : "Create Account")
-      : "Sign In";
+      ? "Create Account"
+: "Sign In";
 }
 
 authToggle.onclick = function (event) {
