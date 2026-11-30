@@ -116,11 +116,28 @@ authForm.addEventListener("submit", async (event) => {
 
 if (error) throw error;
 
-authMessage.textContent = "Signed in successfully.";
+authMessage.textContent =
+  "Signed in successfully. Checking account...";
 
-// Open the correct dashboard immediately after login.
-if (data.user && typeof applyRoleVisibility === "function") {
-  await applyRoleVisibility(data.user);
+const { data: profile, error: profileError } =
+  await supabaseClient
+    .from("profiles")
+    .select("id, full_name, role")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+if (profileError) {
+  authMessage.textContent =
+    "Profile error: " + profileError.message;
+} else if (!profile) {
+  authMessage.textContent =
+    "No profile found for this account.";
+} else {
+  authMessage.textContent =
+    "Account: " + profile.full_name +
+    " | Role: " + profile.role;
+
+  await applyRoleVisibility(data.user, profile.role);
 }
     }
 
