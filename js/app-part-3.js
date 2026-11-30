@@ -1247,25 +1247,21 @@ role = String(role).toLowerCase().trim();
       loadRestaurantDashboard();
     }
 
-  } else if (tab === "Menu") {
+} else if (tab === "Menu") {
 
-    if (restaurantMessage) {
-      restaurantMessage.textContent = "";
-    }
+  if (restaurantMessage) {
+    restaurantMessage.textContent = "";
+  }
 
-    const menuSection =
-      document.getElementById("restaurant-menu-section");
+  const menuSection =
+    document.getElementById("restaurant-menu-section");
 
-    if (menuSection) {
-      menuSection.hidden = false;
-    }
-
-  } else {
-
-    if (restaurantMessage) {
-      restaurantMessage.textContent =
-        tab + " section is coming soon.";
-    }
+  if (menuSection) {
+    menuSection.hidden = false;
+    menuSection.scrollIntoView({
+      behavior: "auto",
+      block: "start"
+    });
   }
 
 // Keep the dashboard in its current position.
