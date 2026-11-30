@@ -2102,7 +2102,7 @@ async function saveAdminPricingSettings() {
       if (!user) {
         lastUserId = null;
         lastRole = null;
-        await applyRoleVisibility(null);
+        await window.applyRoleVisibility(null);
         return;
       }
 
@@ -2113,7 +2113,7 @@ async function saveAdminPricingSettings() {
         .maybeSingle();
 
       if (profileError || !profile?.role) {
-        await applyRoleVisibility(user);
+        await window.applyRoleVisibility(user);
         return;
       }
 
@@ -2126,7 +2126,7 @@ async function saveAdminPricingSettings() {
     lastUserId = user.id;
       lastRole = role;
 
-      await applyRoleVisibility(user, role);
+      await window.applyRoleVisibility(user, role);
 
       // Load admin dashboard data once.
      if (role === "admin") {
