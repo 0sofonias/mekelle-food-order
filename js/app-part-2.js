@@ -34,16 +34,16 @@ function updateAuthFields() {
   authNameGroup.style.display =
     isSignup ? "block" : "none";
 
-  authPhoneGroup.style.display = 
-    isPhone ? "block" : "none";
-
+  authPhoneGroup.style.display =
+  (isSignup || isPhone) ? "block" : "none";
+   
   authEmailGroup.style.display =
     isPhone ? "none" : "block";
 
   authOtpGroup.style.display = "none";
 
   authName.required = isSignup;
-  authPhone.required = isPhone;
+  authPhone.required = isSignup || isPhone;
   authEmail.required = !isPhone;
   authPassword.required = true;
 
