@@ -1388,8 +1388,8 @@ role = String(role).toLowerCase().trim();
   if (adminPanel) {
     adminPanel.hidden = !isAdmin;
   }
-}
-  
+};
+
 // END ROLE-BASED DASHBOARD CONTROL
 
 // START ADMIN DASHBOARD STATISTICS
