@@ -50,8 +50,8 @@ function updateAuthFields() {
   authPassword.autocomplete =
     isSignup ? "new-password" : "current-password";
 
-  passwordToggle.style.display =
-    isPhone ? "none" : "inline-block";
+  passwordToggle.style.display = 
+     "inline-block";
 
   authSubmit.textContent =
     isSignup
