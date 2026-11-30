@@ -96,50 +96,86 @@ authForm.addEventListener("submit", async (event) => {
   authMessage.textContent = "";
 
   try {
+
     // SIGN IN
-    if (authMode === "signin") {
-      if (method === "phone") {
-        throw new Error(
-          "Phone sign-in will be enabled after SMS verification is configured."
-        );
-      }
+if (authMode === "signin") {
 
-      if (!email || !password) {
-        throw new Error("Enter your email and password.");
-      }
+  let loginEmail = email;
 
-      const { data, error } =
-  await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  // PHONE NUMBER + PASSWORD LOGIN
+  if (method === "phone") {
 
-if (error) throw error;
-
-authMessage.textContent =
-  "Signed in successfully. Checking account...";
-
-const { data: profile, error: profileError } =
-  await supabaseClient
-    .from("profiles")
-    .select("id, full_name, role")
-    .eq("id", data.user.id)
-    .maybeSingle();
-
-if (profileError) {
-  authMessage.textContent =
-    "Profile error: " + profileError.message;
-} else if (!profile) {
-  authMessage.textContent =
-    "No profile found for this account.";
-} else {
-  authMessage.textContent =
-    "Account: " + profile.full_name +
-    " | Role: " + profile.role;
-
-  await applyRoleVisibility(data.user, profile.role);
-}
+    if (!phone || !password) {
+      throw new Error(
+        "Enter your phone number and password."
+      );
     }
+
+    const cleanedPhone = phone.trim().replace(/[\s()-]/g, "");
+
+    if (!/^\+?\d+$/.test(cleanedPhone)) {
+      throw new Error("Enter a valid Ethiopian phone number.");
+    }
+
+    const digits = cleanedPhone.replace(/\D/g, "");
+
+    let normalizedPhone = "";
+
+    if (/^0[79]\d{8}$/.test(digits)) {
+      normalizedPhone = "+251" + digits.slice(1);
+    } else if (/^251[79]\d{8}$/.test(digits)) {
+      normalizedPhone = "+" + digits;
+    } else if (/^[79]\d{8}$/.test(digits)) {
+      normalizedPhone = "+251" + digits;
+    } else {
+      throw new Error(
+        "Enter a valid number: 09XXXXXXXX or 07XXXXXXXX."
+      );
+    }
+
+    loginEmail =
+      "phone-" +
+      normalizedPhone.replace(/\D/g, "") +
+      "@accounts.mas.invalid";
+  }
+
+  // EMAIL LOGIN
+  else if (!email || !password) {
+    throw new Error("Enter your email and password.");
+  }
+
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email: loginEmail,
+      password
+    });
+
+  if (error) throw error;
+
+  authMessage.textContent =
+    "Signed in successfully. Checking account...";
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+  if (profileError) {
+    authMessage.textContent =
+      "Profile error: " + profileError.message;
+  } else if (!profile) {
+    authMessage.textContent =
+      "No profile found for this account.";
+  } else {
+    authMessage.textContent =
+      "Account: " + profile.full_name +
+      " | Role: " + profile.role;
+
+    await applyRoleVisibility(data.user, profile.role);
+  }
+} 
 
     // EMAIL REGISTRATION
     else if (method === "email") {
