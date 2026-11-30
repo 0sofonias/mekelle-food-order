@@ -1263,6 +1263,7 @@ role = String(role).toLowerCase().trim();
       block: "start"
     });
   }
+  }
 
 // Keep the dashboard in its current position.
 // Do not scroll again when a navigation tab is tapped.
