@@ -1267,6 +1267,13 @@ card.append(title, total, address, payment, status, date, actions);
   });
 })();
 
+// Keep the interface synchronized with login/logout
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    applyRoleVisibility(session?.user ?? null);
+  }, 0);
+});
+
   // ===== RESTAURANT ORDER MANAGEMENT =====
 (function setupRestaurantOrderManagement() {
   const dashboard = document.getElementById("restaurant-dashboard-panel");
