@@ -221,42 +221,285 @@ else {
 
   const { data, error } =
     await supabaseClient.functions.invoke(
-      "phone-register",
-      {
-        body: {
-          phone: phone,
-          password: password,
-          full_name: fullName
-        }
-      }
-    );
 
-  if (error) throw error;
+// CUSTOMER AUTHENTICATION
+let authMode = "signin";
 
-  if (data?.error) {
-    throw new Error(data.error);
+const authForm = document.getElementById("auth-form");
+const authEmail = document.getElementById("auth-email");
+const authName = document.getElementById("auth-name");
+const authPhone = document.getElementById("auth-phone");
+const authNameGroup = document.getElementById("auth-name-group");
+const authPhoneGroup = document.getElementById("auth-phone-group");
+const authMethod = document.getElementById("auth-method");
+const authOtp = document.getElementById("auth-otp");
+const authOtpGroup = document.getElementById("auth-otp-group");
+const passwordToggle = document.getElementById("toggle-password");
+const authEmailGroup = document.getElementById("auth-email-group");
+const authPassword = document.getElementById("auth-password");
+const authSubmit = document.getElementById("auth-submit");
+const authToggle = document.getElementById("auth-toggle");
+const authMessage = document.getElementById("auth-message");
+const authPanel = document.getElementById("auth-panel");
+
+// NORMALIZE ETHIOPIAN PHONE NUMBERS
+function normalizeEthiopianPhone(value) {
+  const cleaned = value.trim().replace(/[\s()-]/g, "");
+
+  if (!/^\+?\d+$/.test(cleaned)) {
+    throw new Error("Enter a valid Ethiopian phone number.");
   }
+
+  const digits = cleaned.replace(/\D/g, "");
+
+  if (/^0[79]\d{8}$/.test(digits)) {
+    return "+251" + digits.slice(1);
+  }
+
+  if (/^251[79]\d{8}$/.test(digits)) {
+    return "+" + digits;
+  }
+
+  if (/^[79]\d{8}$/.test(digits)) {
+    return "+251" + digits;
+  }
+
+  throw new Error(
+    "Enter a valid number: 09XXXXXXXX or 07XXXXXXXX."
+  );
+}
+
+// UPDATE AUTHENTICATION FIELDS
+function updateAuthFields() {
+  const isSignup = authMode === "signup";
+  const isPhone = authMethod.value === "phone";
+
+  authNameGroup.style.display = isSignup ? "block" : "none";
+  authPhoneGroup.style.display =
+    (isSignup || isPhone) ? "block" : "none";
+
+  authEmailGroup.style.display =
+    isPhone ? "none" : "block";
 
   authOtpGroup.style.display = "none";
   authOtp.required = false;
 
-  authMessage.textContent =
-    "Account created successfully! You can now sign in using your phone number and password.";
+  authName.required = isSignup;
+  authPhone.required = isSignup || isPhone;
+  authEmail.required = !isPhone;
+  authPassword.required = true;
+
+  authPassword.autocomplete =
+    isSignup ? "new-password" : "current-password";
+
+  passwordToggle.style.display = "inline-block";
+
+  authSubmit.textContent =
+    isSignup ? "Create Account" : "Sign In";
 }
 
-// FIX SHOW OR HIDE PASSWORD
-passwordToggle.onclick = function (event) {
+// SWITCH SIGNUP / SIGNIN
+authToggle.onclick = function(event) {
   event.preventDefault();
 
-  const showing = authPassword.type === "password";
+  authMode =
+    authMode === "signin" ? "signup" : "signin";
 
-  authPassword.type = showing ? "text" : "password";
-  passwordToggle.textContent = showing ? "Hide password" : "Show password";
+  authToggle.textContent =
+    authMode === "signin"
+      ? "Need an account? Create one"
+      : "Already have an account? Sign in";
 
-  passwordToggle.setAttribute("aria-pressed", String(showing));
+  authMessage.textContent = "";
+
+  updateAuthFields();
 };
-  
-// Restore the session when the page reloads
+
+authMethod.addEventListener("change", () => {
+  authMessage.textContent = "";
+  updateAuthFields();
+});
+
+updateAuthFields();
+
+// SIGN IN OR CREATE ACCOUNT
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  const fullName = authName.value.trim();
+  const phone = authPhone.value.trim();
+  const method = authMethod.value;
+
+  authSubmit.disabled = true;
+  authSubmit.textContent = "Please wait...";
+  authMessage.textContent = "";
+
+  try {
+    // SIGN IN
+    if (authMode === "signin") {
+      let loginEmail = email;
+
+      // PHONE NUMBER + PASSWORD LOGIN
+      if (method === "phone") {
+        if (!phone || !password) {
+          throw new Error(
+            "Enter your phone number and password."
+          );
+        }
+
+        const normalizedPhone =
+          normalizeEthiopianPhone(phone);
+
+        loginEmail =
+          "phone-" +
+          normalizedPhone.replace(/\D/g, "") +
+          "@accounts.mas.invalid";
+      } else if (!email || !password) {
+        throw new Error(
+          "Enter your email and password."
+        );
+      }
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: loginEmail,
+          password
+        });
+
+      if (error) throw error;
+
+      authMessage.textContent =
+        "Signed in successfully. Checking account...";
+
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("id, full_name, role")
+          .eq("id", data.user.id)
+          .maybeSingle();
+
+      if (profileError) {
+        authMessage.textContent =
+          "Profile error: " + profileError.message;
+      } else if (!profile) {
+        authMessage.textContent =
+          "Your account was created, but its profile is missing. Please contact support.";
+      } else {
+        authMessage.textContent =
+          "Welcome, " + profile.full_name + "!";
+
+        await applyRoleVisibility(
+          data.user,
+          profile.role
+        );
+      }
+    }
+
+    // EMAIL REGISTRATION
+    else if (method === "email") {
+      if (!fullName || !phone || !email || !password) {
+        throw new Error(
+          "Please enter your full name, phone number, email and password."
+        );
+      }
+
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              phone: phone
+            },
+            emailRedirectTo:
+              "https://development-mekelle-food-order.sophniasebuy.workers.dev"
+          }
+        });
+
+      if (error) throw error;
+
+      authMessage.textContent = data.session
+        ? "Account created successfully."
+        : "Account created. Check your email to confirm your account.";
+    }
+
+    // PHONE REGISTRATION WITHOUT SMS
+    else {
+      if (!fullName || !phone || !password) {
+        throw new Error(
+          "Please enter your full name, phone number and password."
+        );
+      }
+
+      normalizeEthiopianPhone(phone);
+
+      if (password.length < 8) {
+        throw new Error(
+          "Password must contain at least 8 characters."
+        );
+      }
+
+      const { data, error } =
+        await supabaseClient.functions.invoke(
+          "phone-register",
+          {
+            body: {
+              phone,
+              password,
+              full_name: fullName
+            }
+          }
+        );
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      authMessage.textContent =
+        "Account created successfully! You can now sign in using your phone number and password.";
+    }
+
+  } catch (error) {
+    console.error("Authentication error:", error);
+
+    authMessage.textContent =
+      error.message || "Authentication failed. Please try again.";
+
+  } finally {
+    authSubmit.disabled = false;
+
+    authSubmit.textContent =
+      authMode === "signup"
+        ? "Create Account"
+        : "Sign In";
+  }
+});
+
+// SHOW OR HIDE PASSWORD
+passwordToggle.onclick = function(event) {
+  event.preventDefault();
+
+  const showing =
+    authPassword.type === "password";
+
+  authPassword.type =
+    showing ? "text" : "password";
+
+  passwordToggle.textContent =
+    showing ? "Hide password" : "Show password";
+
+  passwordToggle.setAttribute(
+    "aria-pressed",
+    String(showing)
+  );
+};
+
+// RESTORE SESSION WHEN PAGE RELOADS
 async function updateAuthPanel() {
   const { data, error } =
     await supabaseClient.auth.getSession();
@@ -266,11 +509,11 @@ async function updateAuthPanel() {
     return;
   }
 
-    authPanel.hidden = !!data.session;
+  authPanel.hidden = !!data.session;
 }
 
 updateAuthPanel();
-
+       
 // SEARCH RESTAURANTS
 document.getElementById("search").addEventListener(
   "input",
