@@ -2125,11 +2125,12 @@ loadOrders();
           "Search could not be completed: " + error.message;
       }
        
-        }, 250);
+                }, 250);
     });
 
-// START RESTAURANT APPLICATION SUBMISSION
+})(); // CLOSE MEKELLE EXPERIENCE UPGRADE
 
+// START RESTAURANT APPLICATION SUBMISSION
 (function setupRestaurantApplication() {
   const form = document.getElementById(
     "mfo-restaurant-application-form"
