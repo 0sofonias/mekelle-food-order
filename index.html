@@ -557,26 +557,30 @@ img id="restaurant-item-preview"
 <!-- END ADMIN DASHBOARD -->
   
 <!-- CUSTOMER AUTHENTICATION -->
-<section id="auth-panel" class="container">
-  <h2>Welcome to Mekelle Food Order</h2>
-  <p>Sign in or create an account to place your order.</p>
-
-<form id="auth-form">
-  
 <div id="auth-method-group" style="margin-bottom:16px;">
+
   <label for="auth-method" style="display:block;margin-bottom:8px;font-weight:bold;">
     Registration method
   </label>
+
   <select
     id="auth-method"
+    onchange="
+      document.getElementById('auth-email-group').style.display =
+        this.value === 'email' ? 'block' : 'none';
+
+      document.getElementById('auth-phone-group').style.display =
+        this.value === 'phone' ? 'block' : 'none';
+    "
     style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;"
   >
     <option value="email">Email and password</option>
     <option value="phone">Phone number and password</option>
   </select>
+
 </div>
-  
-  <div id="auth-name-group" style="display:none;">
+
+<div id="auth-name-group" style="display:none;">
     <label for="auth-name">Full name</label>
     <input
       id="auth-name"
