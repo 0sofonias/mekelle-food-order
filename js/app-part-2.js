@@ -2331,36 +2331,6 @@ loadOrders();
     }, 250);
   });
 
-// Sign-out action, if the existing button is present.
-   
-  document.addEventListener("DOMContentLoaded", () => {
-const signOutButton = document.getElementById("sign-out-button");
-
-if (!signOutButton) {
-console.error("Sign-out button not found.");
-return;
-}
-
-signOutButton.onclick = async (event) => {
-event.preventDefault();
-
-signOutButton.disabled = true;
-
-try {
-  const { error } = await window.supabaseClient.auth.signOut();
-
-  if (error) throw error;
-
-  window.location.href = "/";
-} catch (error) {
-  console.error("Sign-out error:", error);
-  alert("Could not sign out: " + error.message);
-  signOutButton.disabled = false;
-}
-
-};
-});
-
 // START RESTAURANT APPLICATION SUBMISSION
 
 (function setupRestaurantApplication() {
