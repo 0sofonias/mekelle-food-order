@@ -275,6 +275,14 @@ authForm.addEventListener("submit", async (event) => {
         : "Sign In";
   }
 });
+    authSubmit.disabled = false;
+
+    authSubmit.textContent =
+      authMode === "signup"
+        ? "Create Account"
+        : "Sign In";
+  }
+});
 
 // SHOW OR HIDE PASSWORD
 passwordToggle.onclick = function(event) {
