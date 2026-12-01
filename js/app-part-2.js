@@ -250,6 +250,19 @@ authForm.addEventListener("submit", async (event) => {
   } catch (error) {
     console.error("Authentication error:", error);
 
+    // Preserve entered information after failed login
+    if (method === "email") {
+      authEmail.value = email;
+    } else {
+      authPhone.value = phone;
+    }
+
+    authPassword.value = password;
+
+    // Display the actual error
+    authMessage.style.display = "block";
+    authMessage.style.color = "#d62828";
+    authMessage.style.fontWeight = "bold";
     authMessage.textContent =
       error.message || "Authentication failed. Please try again.";
 
