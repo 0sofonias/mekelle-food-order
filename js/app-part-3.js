@@ -1498,18 +1498,14 @@ async function loadAdminRestaurantApplications() {
 
   if (!container) return;
 
-  container.textContent = "Loading restaurant applications...";
+  container.textContent = "Loading restaurants...";
 
   try {
-    // Confirm that the current user is an administrator.
     const { data: authData, error: authError } =
       await supabaseClient.auth.getUser();
 
     if (authError) throw authError;
-
-    if (!authData.user) {
-      throw new Error("Please sign in.");
-    }
+    if (!authData.user) throw new Error("Please sign in.");
 
     const { data: profile, error: profileError } =
       await supabaseClient
@@ -1519,165 +1515,280 @@ async function loadAdminRestaurantApplications() {
         .single();
 
     if (profileError) throw profileError;
-
     if (profile.role !== "admin") {
       throw new Error("Administrator access required.");
     }
 
-    // Get applications waiting for review.
-    const { data: applications, error } =
+    const { data: restaurants, error } =
       await supabaseClient
         .from("restaurants")
         .select(
-          "id, name, description, address, phone, created_at"
+          "id, name, description, address, phone, created_at, is_approved, is_open, application_status"
         )
-        .eq("application_status", "pending")
         .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    // Clear the previous content.
     container.replaceChildren();
 
     const heading = document.createElement("h3");
     heading.textContent =
-      "Pending Applications (" + applications.length + ")";
+      "Restaurant Management (" + restaurants.length + ")";
 
     container.appendChild(heading);
 
-    // Refresh button.
     const refreshButton = document.createElement("button");
-    refreshButton.textContent = "Refresh Applications";
-
-    refreshButton.addEventListener("click", function () {
-      loadAdminRestaurantApplications();
-    });
+    refreshButton.textContent = "Refresh Restaurants";
+    refreshButton.addEventListener(
+      "click",
+      loadAdminRestaurantApplications
+    );
 
     container.appendChild(refreshButton);
 
-    if (applications.length === 0) {
-      const emptyMessage = document.createElement("p");
-      emptyMessage.textContent =
-        "There are no pending restaurant applications.";
-
-      container.appendChild(emptyMessage);
+    if (restaurants.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No restaurants found.";
+      container.appendChild(empty);
       return;
     }
 
-    applications.forEach(function (restaurant) {
+    restaurants.forEach(function (restaurant) {
       const card = document.createElement("div");
 
       card.style.cssText =
-        "background:#fff7ed;padding:16px;margin:15px 0;" +
-        "border-radius:12px;border:1px solid #e85d04;";
+        "background:#fff;padding:16px;margin:15px 0;" +
+        "border-radius:12px;border:1px solid #ddd;";
 
       const name = document.createElement("h3");
       name.textContent = restaurant.name;
 
-      const description = document.createElement("p");
-      description.textContent =
-        restaurant.description || "No description provided.";
-
-      const address = document.createElement("p");
-      address.textContent =
-        "Address: " + restaurant.address;
-
-      const phone = document.createElement("p");
-      phone.textContent =
-        "Phone: " + (restaurant.phone || "Not provided");
-
-      const date = document.createElement("p");
-      date.textContent =
-        "Applied: " +
-        new Date(restaurant.created_at).toLocaleString();
+      const details = document.createElement("p");
+      details.textContent =
+        "Address: " + (restaurant.address || "Not provided") +
+        " | Phone: " + (restaurant.phone || "Not provided");
 
       const status = document.createElement("p");
-      status.textContent = "Status: Pending review";
 
-      const approveButton = document.createElement("button");
-      approveButton.textContent = "Approve";
-      approveButton.style.marginRight = "10px";
-
-      const rejectButton = document.createElement("button");
-      rejectButton.textContent = "Reject";
-
-      async function reviewApplication(decision) {
-        const confirmed = window.confirm(
-          "Are you sure you want to " +
-          decision +
-          " this restaurant application?"
-        );
-
-        if (!confirmed) return;
-
-        approveButton.disabled = true;
-        rejectButton.disabled = true;
-
-        try {
-          const { error: reviewError } =
-            await supabaseClient.rpc(
-              "review_restaurant_application",
-              {
-                p_restaurant_id: restaurant.id,
-                p_decision: decision
-              }
-            );
-
-          if (reviewError) throw reviewError;
-
+      function updateStatusText() {
+        if (restaurant.application_status === "pending") {
+          status.textContent = "Status: Pending application";
+        } else if (
+          restaurant.application_status === "suspended"
+        ) {
+          status.textContent = "Status: Suspended";
+        } else if (restaurant.is_approved) {
           status.textContent =
-            "Application " + decision + " successfully.";
-
-          await loadAdminRestaurantApplications();
-
-          if (typeof loadAdminDashboardStats === "function") {
-            await loadAdminDashboardStats();
-          }
-
-        } catch (reviewError) {
-          console.error(
-            "Restaurant review error:",
-            reviewError
-          );
-
-          alert(
-            reviewError.message ||
-            "Could not review this application."
-          );
-
-          approveButton.disabled = false;
-          rejectButton.disabled = false;
+            "Status: Approved | " +
+            (restaurant.is_open ? "Open" : "Closed");
+        } else {
+          status.textContent =
+            "Status: " +
+            (restaurant.application_status || "Not approved");
         }
       }
 
-      approveButton.addEventListener("click", function () {
-        reviewApplication("approved");
-      });
-
-      rejectButton.addEventListener("click", function () {
-        reviewApplication("rejected");
-      });
+      updateStatusText();
 
       card.appendChild(name);
-      card.appendChild(description);
-      card.appendChild(address);
-      card.appendChild(phone);
-      card.appendChild(date);
+      card.appendChild(details);
       card.appendChild(status);
-      card.appendChild(approveButton);
-      card.appendChild(rejectButton);
+
+      // Pending application controls
+      if (restaurant.application_status === "pending") {
+        ["approved", "rejected"].forEach(function (decision) {
+          const button = document.createElement("button");
+          button.textContent =
+            decision === "approved" ? "Approve" : "Reject";
+
+          button.style.marginRight = "8px";
+
+          button.addEventListener("click", async function () {
+            if (!confirm("Are you sure you want to " + decision +
+              " this application?")) return;
+
+            button.disabled = true;
+
+            try {
+              const { error } = await supabaseClient.rpc(
+                "review_restaurant_application",
+                {
+                  p_restaurant_id: restaurant.id,
+                  p_decision: decision
+                }
+              );
+
+              if (error) throw error;
+
+              alert("Application " + decision + " successfully.");
+
+              await loadAdminRestaurantApplications();
+
+              if (typeof loadAdminDashboardStats === "function") {
+                await loadAdminDashboardStats();
+              }
+            } catch (error) {
+              alert(error.message);
+              button.disabled = false;
+            }
+          });
+
+          card.appendChild(button);
+        });
+      }
+
+      // Approved restaurant management
+      if (
+        restaurant.is_approved ||
+        restaurant.application_status === "suspended"
+      ) {
+        // Open / Close
+        if (restaurant.application_status !== "suspended") {
+          const openButton = document.createElement("button");
+
+          openButton.textContent =
+            restaurant.is_open ? "Close Restaurant" : "Open Restaurant";
+
+          openButton.style.marginRight = "8px";
+
+          openButton.addEventListener("click", async function () {
+            openButton.disabled = true;
+
+            try {
+              const { error } = await supabaseClient
+                .from("restaurants")
+                .update({
+                  is_open: !restaurant.is_open
+                })
+                .eq("id", restaurant.id);
+
+              if (error) throw error;
+
+              await loadAdminRestaurantApplications();
+            } catch (error) {
+              alert(error.message);
+              openButton.disabled = false;
+            }
+          });
+
+          card.appendChild(openButton);
+        }
+
+        // Edit restaurant information
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit Details";
+        editButton.style.marginRight = "8px";
+
+        editButton.addEventListener("click", async function () {
+          const newName = prompt(
+            "Restaurant name:",
+            restaurant.name || ""
+          );
+          if (newName === null) return;
+
+          const newDescription = prompt(
+            "Restaurant description:",
+            restaurant.description || ""
+          );
+          if (newDescription === null) return;
+
+          const newAddress = prompt(
+            "Restaurant address:",
+            restaurant.address || ""
+          );
+          if (newAddress === null) return;
+
+          const newPhone = prompt(
+            "Restaurant phone:",
+            restaurant.phone || ""
+          );
+          if (newPhone === null) return;
+
+          if (!newName.trim()) {
+            alert("Restaurant name cannot be empty.");
+            return;
+          }
+
+          editButton.disabled = true;
+
+          try {
+            const { error } = await supabaseClient
+              .from("restaurants")
+              .update({
+                name: newName.trim(),
+                description: newDescription.trim(),
+                address: newAddress.trim(),
+                phone: newPhone.trim()
+              })
+              .eq("id", restaurant.id);
+
+            if (error) throw error;
+
+            alert("Restaurant details updated.");
+            await loadAdminRestaurantApplications();
+          } catch (error) {
+            alert(error.message);
+            editButton.disabled = false;
+          }
+        });
+
+        card.appendChild(editButton);
+
+        // Suspend / Reactivate
+        const suspensionButton = document.createElement("button");
+
+        const isSuspended =
+          restaurant.application_status === "suspended";
+
+        suspensionButton.textContent =
+          isSuspended ? "Reactivate" : "Suspend";
+
+        suspensionButton.addEventListener(
+          "click",
+          async function () {
+            const action = isSuspended
+              ? "reactivate"
+              : "suspend";
+
+            if (!confirm(
+              "Are you sure you want to " + action +
+              " this restaurant?"
+            )) return;
+
+            suspensionButton.disabled = true;
+
+            try {
+              const { error } = await supabaseClient.rpc(
+                "admin_manage_restaurant_status",
+                {
+                  p_restaurant_id: restaurant.id,
+                  p_action: action
+                }
+              );
+
+              if (error) throw error;
+
+              alert("Restaurant " + action + "d successfully.");
+
+              await loadAdminRestaurantApplications();
+            } catch (error) {
+              alert(error.message);
+              suspensionButton.disabled = false;
+            }
+          }
+        );
+
+        card.appendChild(suspensionButton);
+      }
 
       container.appendChild(card);
     });
 
   } catch (error) {
-    console.error(
-      "Loading restaurant applications failed:",
-      error
-    );
+    console.error("Restaurant management error:", error);
 
     container.textContent =
-      "Could not load applications: " + error.message;
+      "Could not load restaurants: " + error.message;
   }
 }
 
