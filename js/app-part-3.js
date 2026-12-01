@@ -2267,3 +2267,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // START APP
 loadRestaurants();
+
+// MAS DELIVERY SIGN OUT
+const signOutButton = document.getElementById("sign-out-button");
+
+if (signOutButton) {
+  signOutButton.addEventListener("click", async function () {
+    try {
+      signOutButton.disabled = true;
+
+      const { error } = await window.supabaseClient.auth.signOut();
+
+      if (error) {
+        throw error;
+      }
+
+      window.location.reload();
+
+    } catch (error) {
+      console.error("Sign-out failed:", error);
+      alert("Sign-out failed: " + error.message);
+      signOutButton.disabled = false;
+    }
+  });
+}
