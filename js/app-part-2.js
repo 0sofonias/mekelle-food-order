@@ -2111,8 +2111,9 @@ loadOrders();
         container.textContent =
           "Search could not be completed: " + error.message;
       }
-    }, 250);
-  });
+       
+        }, 250);
+    });
 
 // START RESTAURANT APPLICATION SUBMISSION
 
