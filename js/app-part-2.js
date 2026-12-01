@@ -2205,16 +2205,14 @@ loadOrders();
 
       // Submit the application as NOT approved.
       const { error: insertError } = await supabaseClient
-        .from("restaurants")
-        .insert({
-          owner_id: user.id,
-          name: name,
-          description: description || null,
-          address: address,
-          phone: phone || null,
-          is_approved: false,
-          is_open: false
-        });
+  .from("restaurants")
+  .insert({
+    owner_id: user.id,
+    name: name,
+    description: description || null,
+    address: address,
+    phone: phone || null
+  });
 
       if (insertError) throw insertError;
 
