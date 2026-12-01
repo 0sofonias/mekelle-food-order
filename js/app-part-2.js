@@ -2331,26 +2331,35 @@ loadOrders();
     }, 250);
   });
 
-  // Sign-out action, if the existing button is present.
-  const signOutButton = document.getElementById("sign-out-button");
+// Sign-out action, if the existing button is present.
+   
+  document.addEventListener("DOMContentLoaded", () => {
+const signOutButton = document.getElementById("sign-out-button");
 
-  if (signOutButton) {
-    signOutButton.addEventListener("click", async () => {
-      signOutButton.disabled = true;
+if (!signOutButton) {
+console.error("Sign-out button not found.");
+return;
+}
 
-      try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
+signOutButton.onclick = async (event) => {
+event.preventDefault();
 
-        window.location.reload();
-      } catch (error) {
-        alert("Could not sign out: " + error.message);
-      } finally {
-        signOutButton.disabled = false;
-      }
-    });
-  }
-})();
+signOutButton.disabled = true;
+
+try {
+  const { error } = await window.supabaseClient.auth.signOut();
+
+  if (error) throw error;
+
+  window.location.href = "/";
+} catch (error) {
+  console.error("Sign-out error:", error);
+  alert("Could not sign out: " + error.message);
+  signOutButton.disabled = false;
+}
+
+};
+});
 
 // START RESTAURANT APPLICATION SUBMISSION
 
