@@ -988,7 +988,7 @@ async function loadRestaurantDashboard() {
     const { data: restaurants, error: restaurantError } =
       await supabaseClient
         .from("restaurants")
-        .select("id, name, is_approved, is_open")
+        .select("id, name, is_approved, is_open, latitude, longitude")
         .eq("owner_id", ownerId);
 
     if (restaurantError) throw restaurantError;
@@ -1046,6 +1046,132 @@ document.getElementById("restaurant-menu-section").hidden = false;
         (restaurant.is_open ? " — Open" : " — Closed");
 
       restaurantOrdersList.appendChild(heading);
+
+      // RESTAURANT LOCATION EDITOR
+const locationBox = document.createElement("div");
+
+locationBox.style.cssText =
+  "background:#eef6ff;padding:15px;margin:12px 0;" +
+  "border-radius:10px;border:1px solid #90bce8;";
+
+const locationTitle = document.createElement("h4");
+locationTitle.textContent = "Restaurant Delivery Location";
+
+const latitudeInput = document.createElement("input");
+latitudeInput.type = "number";
+latitudeInput.step = "any";
+latitudeInput.placeholder = "Latitude";
+latitudeInput.value = restaurant.latitude ?? "";
+latitudeInput.style.cssText =
+  "width:100%;padding:10px;margin:6px 0;";
+
+const longitudeInput = document.createElement("input");
+longitudeInput.type = "number";
+longitudeInput.step = "any";
+longitudeInput.placeholder = "Longitude";
+longitudeInput.value = restaurant.longitude ?? "";
+longitudeInput.style.cssText =
+  "width:100%;padding:10px;margin:6px 0;";
+
+const gpsButton = document.createElement("button");
+gpsButton.type = "button";
+gpsButton.textContent = "Use Current GPS Location";
+
+const saveLocationButton = document.createElement("button");
+saveLocationButton.type = "button";
+saveLocationButton.textContent = "Save Restaurant Location";
+
+const locationMessage = document.createElement("p");
+
+gpsButton.addEventListener("click", function () {
+  if (!navigator.geolocation) {
+    locationMessage.textContent =
+      "GPS is not supported by this device.";
+    return;
+  }
+
+  locationMessage.textContent = "Getting GPS location...";
+
+  navigator.geolocation.getCurrentPosition(
+    function (position) {
+      latitudeInput.value =
+        position.coords.latitude.toFixed(6);
+
+      longitudeInput.value =
+        position.coords.longitude.toFixed(6);
+
+      locationMessage.textContent =
+        "GPS coordinates loaded. Save to confirm.";
+    },
+    function (error) {
+      locationMessage.textContent =
+        "GPS error: " + error.message;
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000
+    }
+  );
+});
+
+saveLocationButton.addEventListener("click", async function () {
+  const latitude = Number(latitudeInput.value);
+  const longitude = Number(longitudeInput.value);
+
+  if (
+    latitudeInput.value.trim() === "" ||
+    longitudeInput.value.trim() === "" ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 || latitude > 90 ||
+    longitude < -180 || longitude > 180
+  ) {
+    locationMessage.textContent =
+      "Enter valid latitude and longitude.";
+    return;
+  }
+
+  saveLocationButton.disabled = true;
+  locationMessage.textContent = "Saving location...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("restaurants")
+      .update({
+        latitude: latitude,
+        longitude: longitude
+      })
+      .eq("id", restaurant.id)
+      .select("id")
+      .single();
+
+    if (error) throw error;
+    if (!data) throw new Error("Location was not saved.");
+
+    restaurant.latitude = latitude;
+    restaurant.longitude = longitude;
+
+    locationMessage.textContent =
+      "Restaurant location saved successfully.";
+
+  } catch (error) {
+    locationMessage.textContent =
+      "Could not save location: " + error.message;
+  } finally {
+    saveLocationButton.disabled = false;
+  }
+});
+
+locationBox.append(
+  locationTitle,
+  latitudeInput,
+  longitudeInput,
+  gpsButton,
+  saveLocationButton,
+  locationMessage
+);
+
+restaurantOrdersList.appendChild(locationBox);
 
       const { data: orders, error: ordersError } =
         await supabaseClient
