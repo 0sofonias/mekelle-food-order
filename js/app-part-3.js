@@ -1831,9 +1831,7 @@ async function loadAdminOrders() {
 
     if (error) throw error;
 
-    const realOrders = (orders || []).filter(
-      order => order.is_test_order !== true
-    );
+    const realOrders = orders || [];
 
     const customerIds = [
       ...new Set(
