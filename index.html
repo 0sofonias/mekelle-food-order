@@ -474,6 +474,8 @@ img id="restaurant-item-preview"
     id="new-rider-name"
     type="text"
     placeholder="Rider's full name"
+    autocomplete="name"
+    required
   >
 
   <label for="new-rider-phone">Phone Number</label>
@@ -481,13 +483,17 @@ img id="restaurant-item-preview"
     id="new-rider-phone"
     type="tel"
     placeholder="09XXXXXXXX"
+    autocomplete="tel"
+    required
   >
 
-  <label for="new-rider-email">Email Address</label>
+  <label for="new-rider-password">Password</label>
   <input
-    id="new-rider-email"
-    type="email"
-    placeholder="rider@example.com"
+    id="new-rider-password"
+    type="password"
+    placeholder="At least 8 characters"
+    autocomplete="new-password"
+    required
   >
 
   <button
@@ -527,13 +533,7 @@ img id="restaurant-item-preview"
     aria-live="polite"
   ></p>
 </div>
-
-    <div id="admin-riders-list">
-      Rider information will appear here.
-    </div>
-
-  </div>
-
+    
   <!-- PLATFORM REFRESH -->
   <button
     id="admin-refresh-button"
