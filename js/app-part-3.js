@@ -2269,22 +2269,109 @@ document.addEventListener("DOMContentLoaded", () => {
   const addRiderButton = document.getElementById("admin-add-rider-button");
   const addRiderForm = document.getElementById("admin-add-rider-form");
   const cancelRiderButton = document.getElementById("admin-cancel-rider-button");
+  const saveRiderButton = document.getElementById("admin-save-rider-button");
 
-  console.log("Rider form elements:", {
-    button: !!addRiderButton,
-    form: !!addRiderForm,
-    cancel: !!cancelRiderButton
-  });
+  const nameInput = document.getElementById("new-rider-name");
+  const phoneInput = document.getElementById("new-rider-phone");
+  const passwordInput = document.getElementById("new-rider-password");
+  const message = document.getElementById("admin-add-rider-message");
 
-  if (addRiderButton && addRiderForm) {
+  if (!addRiderForm) {
+    console.error("Rider registration form not found.");
+    return;
+  }
+
+  if (addRiderButton) {
     addRiderButton.addEventListener("click", () => {
       addRiderForm.style.display = "block";
+      message.textContent = "";
     });
   }
 
-  if (cancelRiderButton && addRiderForm) {
+  if (cancelRiderButton) {
     cancelRiderButton.addEventListener("click", () => {
       addRiderForm.style.display = "none";
+      message.textContent = "";
+    });
+  }
+
+  if (saveRiderButton) {
+    saveRiderButton.addEventListener("click", async () => {
+      const full_name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const password = passwordInput.value;
+
+      message.style.color = "#b45309";
+      message.textContent = "";
+
+      if (!full_name || !phone || !password) {
+        message.textContent = "Please complete all fields.";
+        return;
+      }
+
+      if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        return;
+      }
+
+      if (typeof supabaseClient === "undefined") {
+        message.textContent = "Application connection is unavailable.";
+        return;
+      }
+
+      saveRiderButton.disabled = true;
+      saveRiderButton.textContent = "Registering...";
+
+      try {
+        const { data, error } = await supabaseClient.functions.invoke(
+          "admin-create-rider",
+          {
+            body: {
+              full_name,
+              phone,
+              password
+            }
+          }
+        );
+
+        if (error) {
+          let details = error.message || "Registration failed.";
+
+          if (error.context && typeof error.context.json === "function") {
+            try {
+              const response = await error.context.json();
+              if (response.error) details = response.error;
+              else if (response.message) details = response.message;
+            } catch (_) {}
+          }
+
+          throw new Error(details);
+        }
+
+        if (!data || !data.success) {
+          throw new Error(data?.error || "Rider registration failed.");
+        }
+
+        message.style.color = "green";
+        message.textContent =
+          "Rider registered successfully: " +
+          (data.rider?.full_name || full_name);
+
+        nameInput.value = "";
+        phoneInput.value = "";
+        passwordInput.value = "";
+
+      } catch (error) {
+        console.error("Rider registration error:", error);
+
+        message.style.color = "red";
+        message.textContent =
+          error.message || "Could not register rider. Please try again.";
+
+      } finally {
+        saveRiderButton.disabled = false;
+        saveRiderButton.textContent = "Register Rider";
+      }
     });
   }
 });
