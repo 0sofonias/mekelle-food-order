@@ -1229,14 +1229,14 @@ actions.style.cssText =
   "display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;";
 
 const nextStatus = {
-  awaiting_payment: "confirmed",
-  confirmed: "preparing",
-  preparing: "ready_for_pickup"
+  paid: "accepted",
+  accepted: "preparing",
+  preparing: "ready"
 };
 
 const nextLabel = {
-  awaiting_payment: "Accept Order",
-  confirmed: "Start Preparing",
+  paid: "Accept Order",
+  accepted: "Start Preparing",
   preparing: "Ready for Pickup"
 };
 
@@ -1261,7 +1261,7 @@ if (next) {
 
     try {
       const { error } = await supabaseClient.rpc(
-        "restaurant_update_order_status",
+        "update_restaurant_order_status",
         {
           p_order_id: order.id,
           p_new_status: next
