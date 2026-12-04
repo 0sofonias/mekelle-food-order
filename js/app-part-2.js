@@ -558,7 +558,7 @@ if (next) {
 
     try {
       const { error } = await supabaseClient.rpc(
-        "restaurant_update_order_status",
+        "update_restaurant_order_status",
         {
           p_order_id: order.id,
           p_new_status: next
