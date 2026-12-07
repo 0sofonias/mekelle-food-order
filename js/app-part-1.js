@@ -664,6 +664,74 @@ serviceFeeValue.textContent =
 serviceFeeRow.append(serviceFeeLabel, serviceFeeValue);
 orderSummary.appendChild(serviceFeeRow);
 
+// RIDER TIP ROW
+const tipRow = document.createElement("div");
+tipRow.style.cssText =
+  "display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:14px;";
+
+const tipLabel = document.createElement("span");
+tipLabel.textContent = "Tip your rider";
+tipLabel.style.color = "#333333";
+
+const tipSelect = document.createElement("select");
+tipSelect.style.cssText =
+  "padding:8px;border:1px solid #cccccc;border-radius:6px;font-size:14px;background:white;";
+
+[
+  { value: 0, label: "No tip (0 ETB)" },
+  { value: 25, label: "25 ETB" },
+  { value: 50, label: "50 ETB" },
+  { value: 75, label: "75 ETB" },
+  { value: 100, label: "100 ETB" }
+].forEach(optionData => {
+  const option = document.createElement("option");
+  option.value = optionData.value;
+  option.textContent = optionData.label;
+  tipSelect.appendChild(option);
+});
+
+tipSelect.value = String(selectedTipAmount);
+
+tipSelect.addEventListener("change", () => {
+  selectedTipAmount = Number(tipSelect.value);
+
+  // Recalculate total using the current displayed delivery fee.
+  const deliveryFeeText = deliveryFeeValue.textContent
+    .replace(/,/g, "")
+    .replace(" ETB", "");
+
+  const currentDeliveryFee = Number(deliveryFeeText);
+
+  if (!Number.isFinite(currentDeliveryFee)) {
+    grandTotalValue.textContent = "Calculating...";
+    return;
+  }
+
+  const currentFoodSubtotal = cart.reduce(
+    (sum, item) => sum + Number(item.price) * Number(item.quantity),
+    0
+  );
+
+  const currentServiceFee = Number(
+    (currentFoodSubtotal * 0.03).toFixed(2)
+  );
+
+  const currentGrandTotal = Number(
+    (
+      currentFoodSubtotal +
+      currentServiceFee +
+      currentDeliveryFee +
+      selectedTipAmount
+    ).toFixed(2)
+  );
+
+  grandTotalValue.textContent =
+    currentGrandTotal.toLocaleString() + " ETB";
+});
+
+tipRow.append(tipLabel, tipSelect);
+orderSummary.appendChild(tipRow);
+
 // GRAND TOTAL ROW
 const grandTotalRow = document.createElement("div");
 grandTotalRow.style.cssText =
