@@ -718,15 +718,20 @@ tipSelect.addEventListener("change", () => {
 
   const currentGrandTotal = Number(
     (
-      currentFoodSubtotal +
-      currentServiceFee +
-      currentDeliveryFee +
-      selectedTipAmount
-    ).toFixed(2)
-  );
+      const currentGrandTotal = Number(
+  (
+    currentFoodSubtotal +
+    currentServiceFee +
+    deliveryFee +
+    selectedTipAmount
+  ).toFixed(2)
+);
 
-  grandTotalValue.textContent =
-    currentGrandTotal.toLocaleString() + " ETB";
+deliveryFeeValue.textContent =
+  deliveryFee.toLocaleString() + " ETB";
+
+grandTotalValue.textContent =
+  currentGrandTotal.toLocaleString() + " ETB";
 });
 
 tipRow.append(tipLabel, tipSelect);
