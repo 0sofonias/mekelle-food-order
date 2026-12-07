@@ -2002,6 +2002,12 @@ closeButton.textContent = "Continue Browsing";
 closeButton.style.cssText = "width:100%;margin-top:10px;";
 closeButton.addEventListener("click", () => {
   receiptScreen.remove();
+
+  // Clear the completed order from the local cart.
+  cart = [];
+  selectedTipAmount = 0;
+
+  updateCartDisplay();
   closeCart();
 });
 // FULL-SCREEN RECEIPT PAGE
