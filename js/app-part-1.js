@@ -308,7 +308,8 @@ function addToCart(item, sourceButton) {
       return;
     }
 
-    cart = [];
+        cart = [];
+    selectedTipAmount = 0;
   }
 
   // Animate the food toward the cart.
