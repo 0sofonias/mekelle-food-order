@@ -21,7 +21,7 @@ let cart = [];
 let selectedRestaurant = null;
 let menuItems = [];
 let menuCategories = [];
-
+let selectedTipAmount = 0;
 
 // LOAD APPROVED RESTAURANTS
 async function loadRestaurants() {
