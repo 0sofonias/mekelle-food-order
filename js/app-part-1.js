@@ -2076,10 +2076,13 @@ function removeCartItem(index) {
 
   cart.splice(index, 1);
 
+  if (cart.length === 0) {
+    selectedTipAmount = 0;
+  }
+
   updateCartDisplay();
   renderCart();
 }
-
 
 // HOMEPAGE CATEGORY BUTTONS
 document.querySelectorAll(".categories > .category").forEach(button => {
