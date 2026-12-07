@@ -1096,11 +1096,19 @@ const currentServiceFee = Number(
   (currentFoodSubtotal * serviceFeeRate).toFixed(2)
 );
 
+currentCheckoutServiceFee = currentServiceFee;
+currentCheckoutDeliveryFee = deliveryFee;
+
 serviceFeeValue.textContent =
   currentServiceFee.toLocaleString() + " ETB";     
 
 const currentGrandTotal = Number(
-  (currentFoodSubtotal + currentServiceFee + deliveryFee).toFixed(2)
+  (
+    currentFoodSubtotal +
+    currentServiceFee +
+    deliveryFee +
+    selectedTipAmount
+  ).toFixed(2)
 );
 
 deliveryFeeValue.textContent =
