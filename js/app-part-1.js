@@ -2060,12 +2060,15 @@ function changeCartQuantity(index, amount) {
 
   if (cart[index].quantity <= 0) {
     cart.splice(index, 1);
+
+    if (cart.length === 0) {
+      selectedTipAmount = 0;
+    }
   }
 
   updateCartDisplay();
   renderCart();
 }
-
 
 // REMOVE ITEM FROM CART
 function removeCartItem(index) {
