@@ -1650,7 +1650,7 @@ if (!sessionCheck.session) {
 
   console.log("ORDER TEST DEBUG:", {
   userId: sessionCheck.session.user.id,
-  parameterCount: 9,
+  parameterCount: 12,
   parameters: {
     p_restaurant_id: restaurantId,
     p_sender_name: senderName,
@@ -1671,7 +1671,8 @@ const { data, error } = await supabaseClient.rpc(
     p_recipient_name: recipientName,
     p_recipient_phone: recipientPhone,
     p_customer_latitude: confirmedLatitude,
-    p_customer_longitude: confirmedLongitude
+    p_customer_longitude: confirmedLongitude,
+    p_tip_amount: selectedTipAmount
   }
 );
 
