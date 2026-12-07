@@ -1911,6 +1911,11 @@ addReceiptRow(
   serviceFeeValue.textContent
 );
 
+addReceiptRow(
+  "Rider tip",
+  selectedTipAmount.toLocaleString() + " ETB"
+);       
+
 receipt.appendChild(document.createElement("hr"));
 
 addReceiptRow(
