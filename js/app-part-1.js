@@ -662,6 +662,8 @@ serviceFeeValue.textContent =
   serviceFee.toLocaleString() + " ETB";
 
 serviceFeeRow.append(serviceFeeLabel, serviceFeeValue);
+let currentCheckoutDeliveryFee = null;
+let currentCheckoutServiceFee = serviceFee;
 orderSummary.appendChild(serviceFeeRow);
 
 // RIDER TIP ROW
@@ -692,17 +694,11 @@ tipSelect.style.cssText =
 
 tipSelect.value = String(selectedTipAmount);
 
+
 tipSelect.addEventListener("change", () => {
   selectedTipAmount = Number(tipSelect.value);
 
-  // Recalculate total using the current displayed delivery fee.
-  const deliveryFeeText = deliveryFeeValue.textContent
-    .replace(/,/g, "")
-    .replace(" ETB", "");
-
-  const currentDeliveryFee = Number(deliveryFeeText);
-
-  if (!Number.isFinite(currentDeliveryFee)) {
+  if (!Number.isFinite(currentCheckoutDeliveryFee)) {
     grandTotalValue.textContent = "Calculating...";
     return;
   }
@@ -712,28 +708,20 @@ tipSelect.addEventListener("change", () => {
     0
   );
 
-  const currentServiceFee = Number(
-    (currentFoodSubtotal * 0.03).toFixed(2)
-  );
-
   const currentGrandTotal = Number(
     (
-      const currentGrandTotal = Number(
-  (
-    currentFoodSubtotal +
-    currentServiceFee +
-    deliveryFee +
-    selectedTipAmount
-  ).toFixed(2)
-);
+      currentFoodSubtotal +
+      currentCheckoutServiceFee +
+      currentCheckoutDeliveryFee +
+      selectedTipAmount
+    ).toFixed(2)
+  );
 
-deliveryFeeValue.textContent =
-  deliveryFee.toLocaleString() + " ETB";
-
-grandTotalValue.textContent =
-  currentGrandTotal.toLocaleString() + " ETB";
+  grandTotalValue.textContent =
+    currentGrandTotal.toLocaleString() + " ETB";
 });
 
+   
 tipRow.append(tipLabel, tipSelect);
 orderSummary.appendChild(tipRow);
 
