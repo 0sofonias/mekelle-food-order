@@ -806,6 +806,7 @@ const { data: restaurants, error: restaurantError } =
         addText(card, "p", "Phone: " + (order.sender_phone || "Not provided"));
         addText(card, "p", "Address: " + (order.sender_address || "Not provided"));
 
+                
         // RECIPIENT DETAILS
         addText(card, "h4", "📥 Recipient Details");
         addText(card, "p", "Name: " + (order.recipient_name || "Not provided"));
@@ -817,7 +818,9 @@ const { data: restaurants, error: restaurantError } =
             Number(order.total_amount || 0).toLocaleString() + " ETB"
         );
 
-        if (order.delivery_worker_id) {
+        const isAssigned = Boolean(order.delivery_worker_id);
+
+        if (isAssigned) {
           const assignedWorker = workerList.find(
             w => w.worker_id === order.delivery_worker_id
           );
@@ -828,9 +831,6 @@ const { data: restaurants, error: restaurantError } =
             "Assigned rider: " +
               (assignedWorker?.worker_name || "Already assigned")
           );
-
-          ordersBox.appendChild(card);
-          continue;
         }
 
         if (workerList.length === 0) {
@@ -844,60 +844,96 @@ const { data: restaurants, error: restaurantError } =
         }
 
         const select = document.createElement("select");
-        select.setAttribute("aria-label", "Select delivery worker");
+        select.setAttribute(
+          "aria-label",
+          isAssigned ? "Select replacement delivery worker" : "Select delivery worker"
+        );
 
         const placeholder = document.createElement("option");
         placeholder.value = "";
-        placeholder.textContent = "Choose a delivery worker";
+        placeholder.textContent = isAssigned
+          ? "Choose a replacement rider"
+          : "Choose a delivery worker";
         select.appendChild(placeholder);
 
-        workerList.forEach(worker => {
-          const option = document.createElement("option");
-          option.value = worker.worker_id;
-
-          option.textContent =
-            worker.worker_name +
-            (worker.worker_phone ? " · " + worker.worker_phone : "");
-
-          select.appendChild(option);
-        });
+        workerList
+          .filter(worker => worker.worker_id !== order.delivery_worker_id)
+          .forEach(worker => {
+            const option = document.createElement("option");
+            option.value = worker.worker_id;
+            option.textContent =
+              worker.worker_name +
+              (worker.worker_phone ? " · " + worker.worker_phone : "");
+            select.appendChild(option);
+          });
 
         card.appendChild(select);
 
         const assignButton = document.createElement("button");
         assignButton.type = "button";
-        assignButton.textContent = "Assign Rider";
+        assignButton.textContent = isAssigned
+          ? "Reassign Rider"
+          : "Assign Rider";
 
         assignButton.addEventListener("click", async () => {
           if (!select.value) {
-            setMessage("Choose a delivery worker first.");
+            setMessage(
+              isAssigned
+                ? "Choose a replacement rider first."
+                : "Choose a delivery worker first."
+            );
+            return;
+          }
+
+          if (
+            isAssigned &&
+            !window.confirm(
+              "Reassign this order to the selected rider? The previous rider will lose this assignment."
+            )
+          ) {
             return;
           }
 
           assignButton.disabled = true;
-          setMessage("Assigning delivery worker...");
+          select.disabled = true;
+
+          setMessage(
+            isAssigned
+              ? "Reassigning delivery worker..."
+              : "Assigning delivery worker..."
+          );
 
           try {
-            const { error } = await client().rpc(
-              "assign_delivery_worker",
-              {
-                p_order_id: order.id,
-                p_worker_id: select.value
-              }
-            );
+            const functionName = isAssigned
+              ? "reassign_delivery_worker"
+              : "assign_delivery_worker";
+
+            const { error } = await client().rpc(functionName, {
+              p_order_id: order.id,
+              p_worker_id: select.value
+            });
 
             if (error) throw error;
 
-            setMessage("Rider assigned successfully.");
+            setMessage(
+              isAssigned
+                ? "Rider reassigned successfully."
+                : "Rider assigned successfully."
+            );
+
             await loadDispatchOrders();
           } catch (error) {
-            setMessage("Assignment failed: " + error.message);
+            setMessage(
+              (isAssigned ? "Reassignment failed: " : "Assignment failed: ") +
+              error.message
+            );
             assignButton.disabled = false;
+            select.disabled = false;
           }
         });
 
         card.appendChild(assignButton);
-        ordersBox.appendChild(card);
+   
       }
     } catch (error) {
       setMessage(
