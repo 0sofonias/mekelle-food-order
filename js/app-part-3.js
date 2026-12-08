@@ -933,6 +933,7 @@ const { data: restaurants, error: restaurantError } =
         });
 
         card.appendChild(assignButton);
+        ordersBox.appendChild(card);
    
       }
     } catch (error) {
