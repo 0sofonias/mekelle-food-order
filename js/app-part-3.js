@@ -1477,7 +1477,7 @@ role = String(role).toLowerCase().trim();
     }
   }
 
-} else if (isRider) {
+  } else if (isRider) {
 
   const riderPanel =
     document.getElementById("mfo-rider-dashboard");
@@ -1485,11 +1485,20 @@ role = String(role).toLowerCase().trim();
   const riderMessage =
     document.getElementById("mfo-rider-message");
 
+  const riderOrders =
+    document.getElementById("mfo-rider-orders");
+
+  const riderHistory =
+    document.getElementById("mfo-rider-history");
+
   if (riderPanel) {
     riderPanel.hidden = false;
   }
 
   if (tab === "Deliveries") {
+
+    if (riderOrders) riderOrders.hidden = false;
+    if (riderHistory) riderHistory.hidden = true;
 
     const refreshButton =
       document.getElementById("mfo-rider-refresh");
@@ -1498,9 +1507,20 @@ role = String(role).toLowerCase().trim();
       refreshButton.click();
     }
 
+  } else if (tab === "History") {
+
+    if (riderOrders) riderOrders.hidden = true;
+    if (riderHistory) riderHistory.hidden = false;
+
+    window.dispatchEvent(
+      new Event("mfo-rider-history-open")
+    );
+
   } else if (riderMessage) {
+
     riderMessage.textContent =
       tab + " section is coming soon.";
+
   }
 
   if (riderPanel) {
@@ -1512,7 +1532,9 @@ role = String(role).toLowerCase().trim();
     });
   }
 
-} // END CUSTOMER, ADMIN, RESTAURANT AND RIDER NAVIGATION
+}
+
+   // END CUSTOMER, ADMIN, RESTAURANT AND RIDER NAVIGATION
 
 
         navigationItems.querySelectorAll("button").forEach(item => {
