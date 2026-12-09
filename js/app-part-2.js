@@ -325,17 +325,103 @@ const myOrdersPanel = document.getElementById("my-orders-panel");
 const myOrdersList = document.getElementById("my-orders-list");
 const myOrdersMessage = document.getElementById("my-orders-message");
 const myOrdersBack = document.getElementById("my-orders-back");
+let myOrdersGpsRefreshTimer = null;
+let myOrdersRiderGpsTargets = [];
+
+async function refreshMyOrderRiderLocations() {
+  const targets = myOrdersRiderGpsTargets;
+
+  if (!targets.length) return;
+
+  // Clear previous locations before checking for fresh GPS.
+  targets.forEach(target => {
+    target.element.textContent =
+      "Rider GPS: checking location...";
+  });
+
+  try {
+    const workerIds = [
+      ...new Set(targets.map(target => target.workerId))
+    ];
+
+    const { data: locations, error } = await supabaseClient
+      .from("rider_locations")
+      .select("worker_id, latitude, longitude, updated_at")
+      .in("worker_id", workerIds);
+
+    if (error) throw error;
+
+    const latestLocations = new Map();
+
+    (locations || []).forEach(location => {
+      const previous = latestLocations.get(location.worker_id);
+
+      if (
+        !previous ||
+        new Date(location.updated_at) >
+        new Date(previous.updated_at)
+      ) {
+        latestLocations.set(location.worker_id, location);
+      }
+    });
+
+    targets.forEach(target => {
+      const location = latestLocations.get(target.workerId);
+
+      if (!location) {
+        target.element.textContent =
+          "Rider GPS: waiting for location.";
+        return;
+      }
+
+      const age =
+        Date.now() - new Date(location.updated_at).getTime();
+
+      if (!Number.isFinite(age) || age > 120000 || age < 0) {
+        target.element.textContent =
+          "Rider GPS: location is outdated. Waiting for an update.";
+        return;
+      }
+
+      target.element.textContent =
+        "Rider location: " +
+        Number(location.latitude).toFixed(6) + ", " +
+        Number(location.longitude).toFixed(6) +
+        " — Updated " +
+        new Date(location.updated_at).toLocaleTimeString();
+    });
+
+  } catch (error) {
+    console.error("Rider GPS error:", error);
+
+    targets.forEach(target => {
+      target.element.textContent =
+        "Rider GPS: temporarily unavailable.";
+    });
+  }
+}
 
 myOrdersButton.addEventListener("click", loadMyOrders);
 
 myOrdersBack.addEventListener("click", () => {
-myOrdersPanel.hidden = true;
+  myOrdersPanel.hidden = true;
+
+  if (myOrdersGpsRefreshTimer) {
+    clearInterval(myOrdersGpsRefreshTimer);
+    myOrdersGpsRefreshTimer = null;
+  }
 });
 
 async function loadMyOrders() {
   myOrdersPanel.hidden = false;
   myOrdersList.replaceChildren();
   myOrdersMessage.textContent = "Loading your orders...";
+  if (myOrdersGpsRefreshTimer) {
+  clearInterval(myOrdersGpsRefreshTimer);
+  myOrdersGpsRefreshTimer = null;
+}
+
+myOrdersRiderGpsTargets = [];
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -356,6 +442,7 @@ async function loadMyOrders() {
       .select(`
         id,
         restaurant_id,
+        delivery_worker_id,
         delivery_address,
         food_total,
         delivery_fee,
@@ -449,6 +536,20 @@ async function loadMyOrders() {
       const address = document.createElement("p");
       address.textContent =
         "Delivery address: " + order.delivery_address;
+      const riderLocation = document.createElement("p");
+riderLocation.textContent = "Rider GPS: not available.";
+
+const activeOrder = ![
+  "delivered",
+  "cancelled"
+].includes(String(order.order_status).toLowerCase());
+
+if (activeOrder && order.delivery_worker_id) {
+  myOrdersRiderGpsTargets.push({
+    workerId: order.delivery_worker_id,
+    element: riderLocation
+  });
+}
 
       card.append(
         title,
@@ -468,6 +569,18 @@ async function loadMyOrders() {
 
       myOrdersList.appendChild(card);
     });
+
+  await refreshMyOrderRiderLocations();
+
+if (myOrdersGpsRefreshTimer) {
+  clearInterval(myOrdersGpsRefreshTimer);
+}
+
+myOrdersGpsRefreshTimer = setInterval(() => {
+  if (!myOrdersPanel.hidden) {
+    refreshMyOrderRiderLocations();
+  }
+}, 30000); 
 
   } catch (error) {
     console.error("Order history error:", error);
