@@ -360,8 +360,11 @@ document.head.appendChild(style);
     return data.user;
   }
 
+  let deliveriesLoadVersion = 0;
   async function loadDeliveries() {
-    ordersContainer.replaceChildren();
+  const loadVersion = ++deliveriesLoadVersion;
+
+  ordersContainer.replaceChildren();
 
     try {
       const user = await getUser();
@@ -395,6 +398,8 @@ document.head.appendChild(style);
         .order("created_at", { ascending: false });
 
       if (error) throw error;
+
+      if (loadVersion !== deliveriesLoadVersion) return;
 
       const assignments = data || [];
 
