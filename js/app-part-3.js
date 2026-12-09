@@ -605,7 +605,138 @@ function stopRiderGpsRefresh() {
   }
 }
 
-  
+async function loadDeliveryHistory() {
+  historyContainer.replaceChildren();
+
+  try {
+    const user = await getUser();
+    say("Loading your completed deliveries...");
+
+    const { data, error } = await window.supabaseClient
+      .from("delivery_assignments")
+      .select(`
+        id,
+        order_id,
+        worker_id,
+        status,
+        delivered_at,
+        orders (
+          id,
+          delivery_fee,
+          restaurants (
+            name
+          )
+        )
+      `)
+      .eq("worker_id", user.id)
+      .eq("status", "delivered")
+      .not("delivered_at", "is", null)
+      .order("delivered_at", { ascending: false });
+
+    if (error) throw error;
+
+    const history = data || [];
+
+    if (!history.length) {
+      say("No completed deliveries yet.");
+      const emptyMessage = document.createElement("p");
+      emptyMessage.textContent =
+        "Your completed deliveries will appear here.";
+      historyContainer.appendChild(emptyMessage);
+      return;
+    }
+
+    const dateGroups = new Map();
+
+    history.forEach(function (assignment) {
+      const completedDate = new Date(assignment.delivered_at);
+
+      if (Number.isNaN(completedDate.getTime())) return;
+
+      const dateKey = [
+        completedDate.getFullYear(),
+        String(completedDate.getMonth() + 1).padStart(2, "0"),
+        String(completedDate.getDate()).padStart(2, "0")
+      ].join("-");
+
+      if (!dateGroups.has(dateKey)) {
+        const section = document.createElement("section");
+        section.className = "mfo-rider-history-day";
+
+        const heading = document.createElement("h3");
+        heading.textContent = completedDate.toLocaleDateString(
+          undefined,
+          {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          }
+        );
+
+        const list = document.createElement("div");
+        list.className = "mfo-rider-history-list";
+
+        section.appendChild(heading);
+        section.appendChild(list);
+        historyContainer.appendChild(section);
+
+        dateGroups.set(dateKey, list);
+      }
+
+      const order = assignment.orders || {};
+      const card = document.createElement("article");
+      card.className = "mfo-rider-history-card";
+
+      const orderTitle = document.createElement("h4");
+      const orderReference = String(
+        assignment.order_id || order.id || ""
+      ).slice(-8);
+
+      orderTitle.textContent =
+        "Order #" + (orderReference || "Unknown");
+
+      const restaurant = document.createElement("p");
+      restaurant.textContent =
+        "Restaurant: " +
+        (order.restaurants?.name || "Restaurant");
+
+      const fee = document.createElement("p");
+      fee.textContent =
+        "Delivery fee: " +
+        Number(order.delivery_fee || 0).toLocaleString() +
+        " ETB";
+
+      const time = document.createElement("p");
+      time.textContent =
+        "Completed: " +
+        completedDate.toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit"
+        });
+
+      const status = document.createElement("p");
+      status.textContent = "Status: Completed";
+
+      card.appendChild(orderTitle);
+      card.appendChild(restaurant);
+      card.appendChild(fee);
+      card.appendChild(time);
+      card.appendChild(status);
+
+      dateGroups.get(dateKey).appendChild(card);
+    });
+
+    say("Completed deliveries: " + history.length);
+
+  } catch (error) {
+    say(
+      "Could not load delivery history: " +
+      (error.message || "Unknown error")
+    );
+  }
+}
+   
   refreshButton.addEventListener("click", loadDeliveries);
   locationButton.addEventListener("click", shareLocation);
 
