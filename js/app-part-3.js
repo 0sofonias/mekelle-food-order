@@ -1283,7 +1283,8 @@ role = String(role).toLowerCase().trim();
                 : "";
           }
 
-                  } else if (isRestaurant) {
+                  
+} else if (isRestaurant) {
 
   const restaurantPanel =
     document.getElementById("restaurant-dashboard-panel");
@@ -1302,60 +1303,61 @@ role = String(role).toLowerCase().trim();
       loadRestaurantDashboard();
     }
 
-} else if (tab === "Menu") {
+  } else if (tab === "Menu") {
 
-  if (restaurantMessage) {
-    restaurantMessage.textContent = "";
+    if (restaurantMessage) {
+      restaurantMessage.textContent = "";
+    }
+
+    const menuSection =
+      document.getElementById("restaurant-menu-section");
+
+    if (menuSection) {
+      menuSection.hidden = false;
+      menuSection.scrollIntoView({
+        behavior: "auto",
+        block: "start"
+      });
+    }
   }
 
-  const menuSection =
-    document.getElementById("restaurant-menu-section");
+} else if (isRider) {
 
-  if (menuSection) {
-    menuSection.hidden = false;
-    menuSection.scrollIntoView({
-      behavior: "auto",
+  const riderPanel =
+    document.getElementById("mfo-rider-dashboard");
+
+  const riderMessage =
+    document.getElementById("mfo-rider-message");
+
+  if (riderPanel) {
+    riderPanel.hidden = false;
+  }
+
+  if (tab === "Deliveries") {
+
+    const refreshButton =
+      document.getElementById("mfo-rider-refresh");
+
+    if (refreshButton) {
+      refreshButton.click();
+    }
+
+  } else if (riderMessage) {
+    riderMessage.textContent =
+      tab + " section is coming soon.";
+  }
+
+  if (riderPanel) {
+    riderPanel.style.scrollMarginTop = "90px";
+
+    riderPanel.scrollIntoView({
+      behavior: "smooth",
       block: "start"
     });
   }
-  }
 
-// Keep the dashboard in its current position.
-// Do not scroll again when a navigation tab is tapped.
+} // END CUSTOMER, ADMIN, RESTAURANT AND RIDER NAVIGATION
 
-        const riderPanel =
-          document.getElementById("mfo-rider-dashboard");
-
-        const riderMessage =
-          document.getElementById("mfo-rider-message");
-
-        if (riderPanel) {
-          riderPanel.hidden = false;
-        }
-
-        if (tab === "Deliveries") {
-          const refreshButton =
-            document.getElementById("mfo-rider-refresh");
-
-          if (refreshButton) {
-            refreshButton.click();
-          }
-
-        } else if (riderMessage) {
-          riderMessage.textContent =
-            tab + " section is coming soon.";
-        }
-
-        if (riderPanel) {
-          riderPanel.style.scrollMarginTop = "90px";
-
-          riderPanel.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        } 
-           
-        } // END CUSTOMER AND ADMIN NAVIGATION
 
         navigationItems.querySelectorAll("button").forEach(item => {
           item.classList.toggle("active", item === button);
