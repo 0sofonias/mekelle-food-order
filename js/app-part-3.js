@@ -762,8 +762,12 @@ async function loadDeliveryHistory() {
           schema: "public",
           table: "delivery_assignments"
         },
-        function () {
+                function () {
           loadDeliveries();
+
+          if (historyContainer && !historyContainer.hidden) {
+            loadDeliveryHistory();
+          }
         }
       )
       .subscribe();
