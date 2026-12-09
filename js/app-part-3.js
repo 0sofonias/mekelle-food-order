@@ -527,57 +527,77 @@ document.head.appendChild(style);
     }
   }
 
-  async function shareLocation() {
-    if (!navigator.geolocation) {
-      say("GPS location is not supported by this browser.");
-      return;
-    }
+  
+let riderGpsRefreshTimer = null;
 
-    locationButton.disabled = true;
-    say("Requesting your current location...");
-
-    navigator.geolocation.getCurrentPosition(
-      async function (position) {
-        try {
-          const user = await getUser();
-
-          const { error } = await window.supabaseClient
-            .from("rider_locations")
-            .upsert(
-              {
-                worker_id: user.id,
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                updated_at: new Date().toISOString()
-              },
-              { onConflict: "worker_id" }
-            );
-
-          if (error) throw error;
-
-          say("Your current GPS location was saved successfully.");
-        } catch (error) {
-          say("Could not save GPS location: " + error.message);
-        } finally {
-          locationButton.disabled = false;
-        }
-      },
-      function (error) {
-        say(
-          error.code === 1
-            ? "Location permission was denied. Allow location access to share GPS."
-            : "Could not get your location. Check GPS and try again."
-        );
-
-        locationButton.disabled = false;
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 10000
-      }
-    );
+async function shareLocation() {
+  if (!navigator.geolocation) {
+    say("GPS location is not supported by this browser.");
+    return;
   }
+
+  locationButton.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    async function (position) {
+      try {
+        const user = await getUser();
+
+        const { error } = await window.supabaseClient
+          .from("rider_locations")
+          .upsert(
+            {
+              worker_id: user.id,
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "worker_id" }
+          );
+
+        if (error) throw error;
+
+        say("GPS location updated successfully.");
+      } catch (error) {
+        say("Could not save GPS location: " + error.message);
+      } finally {
+        locationButton.disabled = false;
+      }
+    },
+    function (error) {
+      say(
+        error.code === 1
+          ? "Location permission was denied. Allow location access."
+          : "Could not get your location. Check GPS and try again."
+      );
+
+      locationButton.disabled = false;
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 10000
+    }
+  );
+}
+
+function startRiderGpsRefresh() {
+  if (riderGpsRefreshTimer) return;
+
+  shareLocation();
+
+  riderGpsRefreshTimer = window.setInterval(function () {
+    shareLocation();
+  }, 30000);
+}
+
+function stopRiderGpsRefresh() {
+  if (riderGpsRefreshTimer) {
+    window.clearInterval(riderGpsRefreshTimer);
+    riderGpsRefreshTimer = null;
+  }
+}
+
 
   refreshButton.addEventListener("click", loadDeliveries);
   locationButton.addEventListener("click", shareLocation);
