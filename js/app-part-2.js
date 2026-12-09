@@ -564,8 +564,9 @@ if (activeOrder && order.delivery_worker_id) {
         total,
         payment,
         status,
-        address
-      );
+        address,
+        riderLocation
+        );
 
       myOrdersList.appendChild(card);
     });
