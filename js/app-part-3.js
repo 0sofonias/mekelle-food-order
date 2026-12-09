@@ -749,6 +749,10 @@ async function loadDeliveryHistory() {
       loadDeliveries();
     });
 
+    window.addEventListener("mfo-rider-history-open", function () {
+      loadDeliveryHistory();
+    });
+
     window.supabaseClient
       .channel("rider-delivery-assignments")
       .on(
