@@ -404,14 +404,16 @@ document.head.appendChild(style);
 
       if (loadVersion !== deliveriesLoadVersion) return;
 
-      const assignments = data || [];
+            const assignments = (data || []).filter(
+        assignment => assignment.status !== "delivered"
+      );
 
       if (!assignments.length) {
-        say("No deliveries are assigned to your account yet.");
+        say("No active deliveries right now. Check History for completed deliveries.");
         return;
       }
 
-      say("Your assigned deliveries: " + assignments.length);
+      say("Your active deliveries: " + assignments.length);
 
       assignments.forEach(function (assignment) {
         const order = assignment.orders;
