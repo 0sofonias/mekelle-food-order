@@ -606,16 +606,34 @@ function stopRiderGpsRefresh() {
   locationButton.addEventListener("click", shareLocation);
 
 if (window.supabaseClient) {
+  
+if (window.supabaseClient) {
   window.supabaseClient.auth.onAuthStateChange(function () {
     window.setTimeout(loadDeliveries, 500);
   });
 
-    window.addEventListener("mfo-rider-dashboard-open", function () {
+  window.addEventListener("mfo-rider-dashboard-open", function () {
     loadDeliveries();
   });
+
+  const riderAssignmentsChannel = window.supabaseClient
+    .channel("rider-delivery-assignments")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "delivery_assignments"
+      },
+      function () {
+        loadDeliveries();
+      }
+    )
+    .subscribe();
 }
 
 })();
+
 
 // =====================================================
 // MEKELLE FOOD ORDER — RESTAURANT RIDER ASSIGNMENT
