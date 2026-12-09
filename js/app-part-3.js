@@ -2134,18 +2134,13 @@ async function saveAdminPricingSettings() {
 
       await applyRoleVisibility(user);
 
-      // Load statistics only for the admin account.
-      if (role === "admin") {
-      await loadAdminDashboardStats();
-      if (role === "admin") {
-      await loadAdminDashboardStats();
-      await loadAdminRestaurantApplications();
-      await loadAdminOrders();
-      await loadAdminPricingSettings();
-      }
-      await loadAdminOrders();
-      await loadAdminPricingSettings();
-      }
+      // Load admin dashboard data only for administrators.
+if (role === "admin") {
+  await loadAdminDashboardStats();
+  await loadAdminRestaurantApplications();
+  await loadAdminOrders();
+  await loadAdminPricingSettings();
+}
 
       } catch (error) {
       console.error("Dashboard refresh failed:", error);
