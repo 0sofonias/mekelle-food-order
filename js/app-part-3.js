@@ -315,6 +315,8 @@ document.head.appendChild(style);
     </p>
 
     <div id="mfo-rider-orders"></div>
+
+<div id="mfo-rider-history" hidden></div>
   `;
 
     const footer = document.querySelector("footer");
@@ -325,6 +327,7 @@ document.head.appendChild(style);
     document.body.appendChild(panel);
   }
   const ordersContainer = document.getElementById("mfo-rider-orders");
+  const historyContainer = document.getElementById("mfo-rider-history"); 
   const refreshButton = document.getElementById("mfo-rider-refresh");
   const locationButton = document.getElementById("mfo-rider-location");
   const message = document.getElementById("mfo-rider-message");
