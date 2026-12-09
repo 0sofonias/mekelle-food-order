@@ -373,7 +373,6 @@ async function loadMyOrders() {
         )
       `)
       .eq("customer_id", user.id)
-      .eq("is_test_order", false)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
