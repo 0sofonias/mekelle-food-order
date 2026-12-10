@@ -2483,9 +2483,8 @@ async function loadAdminOrders() {
         if (!row) return;
 
         const orderId = row.dataset.orderId;
-        console.log("Admin selected order:", orderId);
-
-        // Order details popup will be connected here in Step 3
+        showAdminOrderDetails(orderId);
+         
       });
 
       tableBody.dataset.orderClickAttached = "true";
