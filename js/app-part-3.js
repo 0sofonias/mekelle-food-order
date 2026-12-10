@@ -2039,6 +2039,231 @@ async function loadAdminRestaurantApplications() {
 
 // END ADMIN RESTAURANT APPLICATIONS
 
+
+// START ADMIN ORDER DETAILS MODAL
+
+async function showAdminOrderDetails(orderId) {
+  // Remove an older popup if one exists
+  document.getElementById("admin-order-details-modal")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "admin-order-details-modal";
+
+  overlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(10,20,35,0.75);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    overflow-y:auto;
+  `;
+
+  const panel = document.createElement("div");
+  panel.style.cssText = `
+    background:#fff;
+    width:100%;
+    max-width:650px;
+    max-height:90vh;
+    overflow-y:auto;
+    border-radius:18px;
+    padding:22px;
+    color:#172033;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  `;
+
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;color:#172033;">Order Details</h2>
+      <button id="admin-order-modal-close"
+        style="border:0;background:#f1f3f5;border-radius:9px;
+        padding:9px 13px;font-size:18px;cursor:pointer;">
+        ×
+      </button>
+    </div>
+    <div id="admin-order-details-content" style="margin-top:20px;">
+      <p style="text-align:center;color:#777;">Loading order details...</p>
+    </div>
+  `;
+
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+
+  const closeModal = () => overlay.remove();
+
+  panel.querySelector("#admin-order-modal-close")
+    .addEventListener("click", closeModal);
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) closeModal();
+  });
+
+  const content = panel.querySelector("#admin-order-details-content");
+
+  try {
+    const { data: order, error: orderError } = await supabaseClient
+      .from("orders")
+      .select(`
+        id, customer_id, restaurant_id, delivery_address,
+        food_total, delivery_fee, service_fee, total_amount,
+        payment_status, order_status, created_at, delivered_at,
+        customer_phone, recipient_type, recipient_name,
+        recipient_phone, sender_name, sender_phone,
+        sender_address, tip_amount, delivery_distance_km,
+        restaurant_commission, restaurant_net_amount,
+        rider_earning, platform_delivery_commission,
+        is_test_order
+      `)
+      .eq("id", orderId)
+      .single();
+
+    if (orderError) throw orderError;
+
+    const { data: items, error: itemsError } = await supabaseClient
+      .from("order_items")
+      .select("item_name, unit_price, quantity, line_total")
+      .eq("order_id", orderId);
+
+    if (itemsError) throw itemsError;
+
+    const { data: customer } = await supabaseClient
+      .from("profiles")
+      .select("full_name")
+      .eq("id", order.customer_id)
+      .maybeSingle();
+
+    const { data: restaurant } = await supabaseClient
+      .from("restaurants")
+      .select("name")
+      .eq("id", order.restaurant_id)
+      .maybeSingle();
+
+    content.innerHTML = "";
+
+    const money = value =>
+      `${(Number(value) || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })} ETB`;
+
+    const addSection = (heading) => {
+      const title = document.createElement("h3");
+      title.textContent = heading;
+      title.style.cssText =
+        "margin:22px 0 10px;color:#172033;font-size:16px;";
+      content.appendChild(title);
+    };
+
+    const addInfo = (label, value) => {
+      const line = document.createElement("div");
+      line.style.cssText =
+        "display:flex;justify-content:space-between;gap:12px;" +
+        "padding:9px 0;border-bottom:1px solid #eee;";
+
+      const left = document.createElement("span");
+      left.textContent = label;
+      left.style.color = "#687386";
+
+      const right = document.createElement("strong");
+      right.textContent =
+        value === null || value === undefined || value === ""
+          ? "—"
+          : String(value);
+      right.style.textAlign = "right";
+
+      line.append(left, right);
+      content.appendChild(line);
+    };
+
+    addSection("Order Information");
+    addInfo("Order ID", order.id);
+    addInfo("Order status", order.order_status);
+    addInfo("Payment status", order.payment_status);
+    addInfo("Order date", new Date(order.created_at).toLocaleString());
+    addInfo("Delivered date",
+      order.delivered_at
+        ? new Date(order.delivered_at).toLocaleString()
+        : "Not delivered");
+
+    addSection("Customer & Restaurant");
+    addInfo("Customer", customer?.full_name || "Customer");
+    addInfo("Customer phone", order.customer_phone);
+    addInfo("Restaurant", restaurant?.name || "Restaurant");
+
+    addSection("Delivery Information");
+    addInfo("Delivery address", order.delivery_address);
+    addInfo("Recipient type", order.recipient_type);
+    addInfo("Recipient name", order.recipient_name);
+    addInfo("Recipient phone", order.recipient_phone);
+    addInfo("Sender name", order.sender_name);
+    addInfo("Sender phone", order.sender_phone);
+    addInfo("Delivery distance",
+      order.delivery_distance_km
+        ? `${order.delivery_distance_km} km`
+        : "—");
+
+    addSection("Food Items");
+
+    if (items?.length) {
+      items.forEach(item => {
+        const line = document.createElement("div");
+        line.style.cssText =
+          "padding:12px 0;border-bottom:1px solid #eee;";
+
+        const name = document.createElement("strong");
+        name.textContent = item.item_name;
+
+        const details = document.createElement("div");
+        details.style.cssText =
+          "display:flex;justify-content:space-between;" +
+          "gap:10px;margin-top:5px;color:#687386;font-size:13px;";
+
+        const quantity = document.createElement("span");
+        quantity.textContent =
+          `${item.quantity} × ${money(item.unit_price)}`;
+
+        const subtotal = document.createElement("strong");
+        subtotal.textContent = money(item.line_total);
+
+        details.append(quantity, subtotal);
+        line.append(name, details);
+        content.appendChild(line);
+      });
+    } else {
+      addInfo("Items", "No food items found");
+    }
+
+    addSection("Payment Breakdown");
+    addInfo("Food total", money(order.food_total));
+    addInfo("Delivery fee", money(order.delivery_fee));
+    addInfo("Service fee", money(order.service_fee));
+    addInfo("Tip", money(order.tip_amount));
+    addInfo("Final total", money(order.total_amount));
+
+    if (order.is_test_order) {
+      addInfo("Order type", "Test order");
+    }
+
+    addSection("Admin Financial Information");
+    addInfo("Restaurant commission", money(order.restaurant_commission));
+    addInfo("Restaurant net amount", money(order.restaurant_net_amount));
+    addInfo("Rider earning", money(order.rider_earning));
+    addInfo("Platform delivery commission",
+      money(order.platform_delivery_commission));
+
+  } catch (error) {
+    console.error("Order details failed:", error);
+
+    content.textContent =
+      "Unable to load order details. Please try again.";
+  }
+}
+
+// END ADMIN ORDER DETAILS MODAL
+
+
 // START ADMIN ORDERS MANAGEMENT
 
 async function loadAdminOrders() {
