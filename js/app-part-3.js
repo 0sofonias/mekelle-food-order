@@ -2203,7 +2203,7 @@ async function loadAdminOrders() {
           "#9a5700";
 
         return `
-          <tr>
+          <tr data-order-id="${order.id}" style="cursor:pointer;">
             <td style="padding:12px;border-bottom:1px solid #eee;">
               #${escapeOrderText(shortOrderId(order.id))}
             </td>
