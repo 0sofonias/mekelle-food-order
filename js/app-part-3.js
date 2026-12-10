@@ -2250,6 +2250,23 @@ async function loadAdminOrders() {
 
     renderOrders();
 
+ 
+    // Allow admin to open an order by tapping its row
+    if (!tableBody.dataset.orderClickAttached) {
+      tableBody.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-order-id]");
+        if (!row) return;
+
+        const orderId = row.dataset.orderId;
+        console.log("Admin selected order:", orderId);
+
+        // Order details popup will be connected here in Step 3
+      });
+
+      tableBody.dataset.orderClickAttached = "true";
+    }
+    
+
   } catch (error) {
     console.error("Admin orders failed to load:", error);
 
