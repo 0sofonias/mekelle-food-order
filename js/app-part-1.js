@@ -1056,26 +1056,29 @@ grandTotalValue.textContent = "Not available";
       );
     }
 
-     const { data: pricing, error: pricingError } = await supabaseClient
-  .from("platform_settings")
-  .select(
-    "service_fee_rate, base_delivery_fee, base_delivery_distance_km, extra_delivery_fee"
-  )
-  .eq("id", true)
-  .single();
 
-if (pricingError || !pricing) {
-  console.error("Pricing settings query failed:", pricingError);
-  throw new Error(
-    pricingError?.message || "Pricing settings were not found."
-  );
-}
+      const { data: pricingRows, error: pricingError } =
+        await supabaseClient.rpc("get_public_delivery_pricing");
 
-const baseFee = Number(pricing.base_delivery_fee);
-const baseDistance = Number(pricing.base_delivery_distance_km);
-const extraFeePerKm = Number(pricing.extra_delivery_fee);
-const serviceFeeRate = Number(pricing.service_fee_rate) / 100;
-     
+      if (pricingError) {
+        console.error("Pricing settings query failed:", pricingError);
+        throw new Error(
+          pricingError.message || "Pricing settings were not found."
+        );
+      }
+
+      const pricing = pricingRows?.[0];
+
+      if (!pricing) {
+        console.error("Pricing settings were not returned.");
+        throw new Error("Pricing settings were not found.");
+      }
+
+      const baseFee = Number(pricing.base_delivery_fee);
+      const baseDistance = Number(pricing.base_delivery_distance_km);
+      const extraFeePerKm = Number(pricing.extra_delivery_fee);
+      const serviceFeeRate = Number(pricing.service_fee_rate) / 100;
+
     const deliveryFee =
       estimatedDistance <= baseDistance
         ? baseFee
