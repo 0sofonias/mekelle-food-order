@@ -951,6 +951,21 @@ img id="restaurant-item-preview"
 
 <script src="js/app-part-1.js"></script>
 <script src="js/app-part-2.js"></script>
+<script>
+window.addEventListener("error", function(event) {
+  console.error(
+    "MAS SCRIPT ERROR:",
+    event.message,
+    event.filename,
+    event.lineno
+  );
+  alert(
+    "Script error: " + event.message +
+    "\nFile: " + event.filename +
+    "\nLine: " + event.lineno
+  );
+});
+</script>
 <script src="js/app-part-3a.js"></script>
 <script src="js/app-part-3b.js"></script>
 <script>
