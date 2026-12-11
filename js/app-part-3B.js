@@ -1735,26 +1735,25 @@ try {
   console.error("START APP ERROR:", error);
 }
 
+
 // MAS DELIVERY SIGN OUT
-const signOutButton = document.getElementById("sign-out-button");
+window.masSignOut = async function () {
+  const button = document.getElementById("sign-out-button");
 
-if (signOutButton) {
-  signOutButton.addEventListener("click", async function () {
-    try {
-      signOutButton.disabled = true;
+  try {
+    if (button) button.disabled = true;
 
-      const { error } = await window.supabaseClient.auth.signOut();
+    const { error } = await window.supabaseClient.auth.signOut();
 
-      if (error) {
-        throw error;
-      }
+    if (error) throw error;
 
-      window.location.reload();
+    alert("Signed out successfully.");
+    window.location.reload();
 
-    } catch (error) {
-      console.error("Sign-out failed:", error);
-      alert("Sign-out failed: " + error.message);
-      signOutButton.disabled = false;
-    }
-  });
-}
+  } catch (error) {
+    console.error("Sign-out failed:", error);
+    alert("Sign-out failed: " + error.message);
+
+    if (button) button.disabled = false;
+  }
+};
