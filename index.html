@@ -24,9 +24,12 @@
   🏪 Restaurant Dashboard
 </button>
   
-<button id="sign-out-button" type="button"
-onclick="alert(typeof window.supabaseClient.auth.signOut)">
-Sign Out
+<button
+  id="sign-out-button"
+  type="button"
+  onclick="window.masSignOut()"
+>
+  Sign Out
 </button>
   
 </header>
