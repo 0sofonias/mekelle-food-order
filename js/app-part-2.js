@@ -173,10 +173,16 @@ authForm.addEventListener("submit", async (event) => {
         authMessage.textContent =
           "Welcome, " + profile.full_name + "!";
 
-        await applyRoleVisibility(
-          data.user,
-          profile.role
-        );
+        if (typeof window.applyRoleVisibility !== "function") {
+  throw new Error(
+    "Dashboard setup did not load. Please refresh and try again."
+  );
+}
+
+await window.applyRoleVisibility(
+  data.user,
+  profile.role
+);
       }
     }
 
@@ -1602,7 +1608,13 @@ card.append(title, total, address, payment, status, date, actions);
 // Keep the interface synchronized with login/logout
 supabaseClient.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
-    applyRoleVisibility(session?.user ?? null);
+    if (typeof window.applyRoleVisibility === "function") {
+      window.applyRoleVisibility(session?.user ?? null);
+    } else {
+      console.error(
+        "Dashboard error: window.applyRoleVisibility is not loaded."
+      );
+    }
   }, 0);
 });
 
