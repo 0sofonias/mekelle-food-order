@@ -24,13 +24,15 @@
   🏪 Restaurant Dashboard
 </button>
   
+
 <button
   id="sign-out-button"
   type="button"
-  onclick="window.masSignOut()"
+  onclick="(async function(){try{alert('Signing out...');const {error}=await window.supabaseClient.auth.signOut();if(error)throw error;alert('Signed out successfully');window.location.reload();}catch(e){alert('Sign-out failed: '+e.message);}})()"
 >
   Sign Out
 </button>
+
   
 </header>
   <nav id="mfo-app-navigation" aria-label="Main navigation" hidden>
