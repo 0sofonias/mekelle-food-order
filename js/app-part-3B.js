@@ -1729,7 +1729,11 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 
 // START APP
-loadRestaurants();
+try {
+  loadRestaurants();
+} catch (error) {
+  console.error("START APP ERROR:", error);
+}
 
 // MAS DELIVERY SIGN OUT
 const signOutButton = document.getElementById("sign-out-button");
