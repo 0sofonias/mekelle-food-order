@@ -1460,6 +1460,8 @@ async function saveAdminPricingSettings() {
 // END ADMIN PRICING SETTINGS
 
 // KEEP DASHBOARDS SEPARATED
+
+// KEEP DASHBOARDS SEPARATED
 (function enforceDashboardSeparation() {
   let lastUserId = null;
   let lastRole = null;
@@ -1470,7 +1472,8 @@ async function saveAdminPricingSettings() {
     refreshInProgress = true;
 
     try {
-      const { data, error } = await supabaseClient.auth.getSession();
+      const { data, error } =
+        await supabaseClient.auth.getSession();
 
       if (error) throw error;
 
@@ -1483,11 +1486,12 @@ async function saveAdminPricingSettings() {
         return;
       }
 
-      const { data: profile, error: profileError } = await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle();
 
       if (profileError || !profile?.role) {
         await window.applyRoleVisibility(user);
@@ -1496,29 +1500,33 @@ async function saveAdminPricingSettings() {
 
       const role = String(profile.role).toLowerCase().trim();
 
-      if (user.id === lastUserId && role === lastRole) {
-        return;
+      const isNewUserOrRole =
+        user.id !== lastUserId || role !== lastRole;
+
+      if (isNewUserOrRole) {
+        lastUserId = user.id;
+        lastRole = role;
+
+        await window.applyRoleVisibility(user, role);
+
+        if (role === "admin") {
+          await loadAdminDashboardStats();
+          await loadAdminRestaurantApplications();
+          await loadAdminOrders();
+        }
       }
 
-    lastUserId = user.id;
-      lastRole = role;
+      // Always reload saved pricing for an authenticated admin.
+      if (role === "admin") {
+        await loadAdminPricingSettings();
+      }
 
-      await window.applyRoleVisibility(user, role);
-
-      // Load admin dashboard data once.
-     if (role === "admin") {
-     await loadAdminDashboardStats();
-     await loadAdminRestaurantApplications();
-     await loadAdminOrders();
-     await loadAdminPricingSettings();
-     }
-
-      } catch (error) {
+    } catch (error) {
       console.error("Dashboard refresh failed:", error);
-      } finally {
+    } finally {
       refreshInProgress = false;
-     }
-     }
+    }
+  }
 
   if (window.supabaseClient) {
     window.supabaseClient.auth.onAuthStateChange(() => {
@@ -1528,6 +1536,7 @@ async function saveAdminPricingSettings() {
 
   refreshRoleScreens();
 })();
+
 
 // ADMIN ADD RIDER FORM
 document.addEventListener("DOMContentLoaded", () => {
