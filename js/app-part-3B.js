@@ -1302,6 +1302,10 @@ async function loadAdminPricingSettings() {
 
     if (error) throw error;
 
+    if (!data || data.restaurant_commission_rate == null) {
+    throw new Error("Pricing settings returned no valid data.");
+    }
+
     document.getElementById("admin-restaurant-commission").value =
       data.restaurant_commission_rate;
 
@@ -1319,6 +1323,21 @@ async function loadAdminPricingSettings() {
 
     document.getElementById("admin-extra-delivery-fee").value =
       data.extra_delivery_fee;
+
+    [
+  "admin-restaurant-commission",
+  "admin-service-fee",
+  "admin-rider-commission",
+  "admin-base-delivery-fee",
+  "admin-base-delivery-distance",
+  "admin-extra-delivery-fee"
+].forEach(id => {
+  document.getElementById(id).disabled = false;
+});
+
+const saveButton = document.getElementById("save-pricing-settings");
+saveButton.disabled = false;
+saveButton.style.opacity = "1";
 
     updateAdminTotalAppFee();
 
