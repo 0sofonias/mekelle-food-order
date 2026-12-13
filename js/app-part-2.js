@@ -1042,6 +1042,7 @@ console.log("Storage upload diagnostic:", {
           name: name,
           description: description || null,
           price: price,
+          preparation_time_minutes: preparationTime,
           image_url: imageUrl,
           is_available: true
         });
