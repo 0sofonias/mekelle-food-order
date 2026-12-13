@@ -760,12 +760,18 @@ for (const item of items) {
   price.textContent =
     Number(item.price).toLocaleString() + " ETB";
 
+  const preparationTime = document.createElement("p");
+preparationTime.textContent =
+  "Preparation time: " +
+  Number(item.preparation_time_minutes || 15) +
+  " minutes"; 
+
   const availability = document.createElement("p");
   availability.textContent =
     item.is_available ? "Available" : "Unavailable";
 
-  card.append(name, price, availability);
-
+  card.append(name, price, preparationTime, availability);
+   
   if (item.description) {
     const description = document.createElement("p");
     description.textContent = item.description;
