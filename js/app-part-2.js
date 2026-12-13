@@ -945,11 +945,18 @@ addFoodItemButton.addEventListener("click", async () => {
     return;
   }
 
-  if (!name || !Number.isFinite(price) || price <= 0) {
-    restaurantDashboardMessage.textContent =
-      "Enter a food name and a valid price.";
-    return;
-  }
+  if (
+  !name ||
+  !Number.isFinite(price) ||
+  price <= 0 ||
+  !Number.isInteger(preparationTime) ||
+  preparationTime < 1 ||
+  preparationTime > 240
+) {
+  restaurantDashboardMessage.textContent =
+    "Enter a food name, valid price, and preparation time between 1 and 240 minutes.";
+  return;
+}
 
   addFoodItemButton.disabled = true;
   restaurantDashboardMessage.textContent =
