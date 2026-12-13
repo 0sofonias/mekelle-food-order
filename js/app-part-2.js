@@ -733,7 +733,7 @@ menuItemsContainer.textContent = "Loading food items...";
 const { data: items, error: itemsError } =
   await supabaseClient
     .from("menu_items")
-    .select("id, name, description, price, image_url, is_available")
+    .select("id, name, description, price, image_url, is_available, preparation_time_minutes")
     .eq("restaurant_id", selectedRestaurantBranchId)
     .order("name");
 
