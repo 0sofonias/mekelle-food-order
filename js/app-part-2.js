@@ -929,6 +929,10 @@ addFoodItemButton.addEventListener("click", async () => {
   const price =
     Number(document.getElementById("restaurant-item-price").value);
 
+  const preparationTime = Number(
+  document.getElementById("restaurant-item-preparation-time").value
+  );
+
   const categoryId =
     document.getElementById("restaurant-item-category").value || null;
 
