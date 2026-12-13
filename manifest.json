@@ -1,0 +1,12 @@
+
+{
+  "name": "MAS Delivery",
+  "short_name": "MAS",
+  "description": "Food ordering and delivery in Mekelle, Ethiopia.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e85d04",
+  "orientation": "portrait"
+}
