@@ -1722,9 +1722,9 @@ const totalFoodUnits = cart.reduce(
 
 if (totalFoodUnits > 4) {
   alert(
-    "This order exceeds the 4-item food limit. " +
-    "Please split your food into separate orders."
-  );
+  "For food quality and safe delivery, each order is limited to 4 food items. " +
+  "Please place a separate order for more. Thank you for choosing MAS Delivery!"
+);
   return;
 }    
      
