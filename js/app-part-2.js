@@ -839,6 +839,19 @@ async function editRestaurantFoodItem(item) {
     return;
   }
 
+  if (newPreparationTimeInput === null) return;
+
+const newPreparationTime = Number(newPreparationTimeInput);
+
+if (
+  !Number.isInteger(newPreparationTime) ||
+  newPreparationTime < 1 ||
+  newPreparationTime > 240
+) {
+  alert("Preparation time must be between 1 and 240 minutes.");
+  return;
+}
+
   try {
     restaurantDashboardMessage.textContent =
       "Updating food item...";
