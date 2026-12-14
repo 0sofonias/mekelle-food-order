@@ -859,9 +859,10 @@ if (
     const { error } = await supabaseClient
       .from("menu_items")
       .update({
-        name: newName.trim(),
-        price: newPrice
-      })
+       name: newName.trim(),
+       price: newPrice,
+       preparation_time_minutes: newPreparationTime
+       })
       .eq("id", item.id)
       .eq("restaurant_id", selectedRestaurantBranchId);
 
