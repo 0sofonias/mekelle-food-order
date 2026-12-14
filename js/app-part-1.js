@@ -1744,7 +1744,21 @@ if (!sessionCheck.session) {
     p_sender_name: senderName,
     p_recipient_type: recipientType
   }
-});     
+});    
+
+   // Final safety check: maximum 4 individual food units per order.
+const totalFoodUnits = cart.reduce(
+  (total, entry) => total + Number(entry.quantity || 0),
+  0
+);
+
+if (totalFoodUnits > 4) {
+  alert(
+    "This order exceeds the 4-item food limit. " +
+    "Please split your food into separate orders."
+  );
+  return;
+}    
 
 const { data, error } = await supabaseClient.rpc(
   "create_food_order_with_gps",
