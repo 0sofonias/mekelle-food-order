@@ -328,6 +328,7 @@ function addToCart(item, sourceButton) {
       id: item.id,
       name: item.name,
       price: Number(item.price),
+      preparationTimeMinutes: Number(item.preparation_time_minutes || 15),
       quantity: 1,
       restaurantId: selectedRestaurant.id,
       restaurantName: selectedRestaurant.name
