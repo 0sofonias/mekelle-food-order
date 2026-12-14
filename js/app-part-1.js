@@ -2094,6 +2094,22 @@ document.body.appendChild(receiptScreen);
 function changeCartQuantity(index, amount) {
   if (!cart[index]) return;
 
+  // Enforce maximum 4 individual food units.
+  if (amount > 0) {
+    const totalFoodUnits = cart.reduce(
+      (total, item) => total + Number(item.quantity || 0),
+      0
+    );
+
+    if (totalFoodUnits >= 4) {
+      alert(
+        "Maximum 4 food items per order. " +
+        "Please place another order for additional food."
+      );
+      return;
+    }
+  }
+
   cart[index].quantity += amount;
 
   if (cart[index].quantity <= 0) {
