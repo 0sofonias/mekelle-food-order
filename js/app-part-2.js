@@ -825,6 +825,11 @@ async function editRestaurantFoodItem(item) {
     item.price
   );
 
+  const newPreparationTimeInput = prompt(
+  "Enter preparation time in minutes:",
+  item.preparation_time_minutes ?? 15
+  ); 
+
   if (newPriceInput === null) return;
 
   const newPrice = Number(newPriceInput);
