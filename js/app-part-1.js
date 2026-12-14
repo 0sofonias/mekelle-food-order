@@ -146,7 +146,7 @@ async function openMenu(restaurant) {
 
     supabaseClient
       .from("menu_items")
-      .select("id, category_id, name, description, price, image_url")
+      .select("id, category_id, name, description, price, image_url, preparation_time_minutes")
       .eq("restaurant_id", restaurant.id)
       .eq("is_available", true)
       .order("name")
