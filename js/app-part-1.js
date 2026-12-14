@@ -312,6 +312,20 @@ function addToCart(item, sourceButton) {
     selectedTipAmount = 0;
   }
 
+   // Maximum 4 individual food units per food order.
+const totalFoodUnits = cart.reduce(
+  (total, entry) => total + Number(entry.quantity || 0),
+  0
+);
+
+if (totalFoodUnits >= 4) {
+  alert(
+    "Your order has reached the maximum of 4 food items. " +
+    "Please place another order for additional food."
+  );
+  return;
+}
+
   // Animate the food toward the cart.
   animateFoodToCart(sourceButton);
 
