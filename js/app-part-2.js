@@ -334,100 +334,12 @@ const myOrdersBack = document.getElementById("my-orders-back");
 let myOrdersGpsRefreshTimer = null;
 let myOrdersRiderGpsTargets = [];
 
-async function refreshMyOrderRiderLocations() {
-  const targets = myOrdersRiderGpsTargets;
-
-  if (!targets.length) return;
-
-  // Clear previous locations before checking for fresh GPS.
-  targets.forEach(target => {
-    target.element.textContent =
-      "Rider GPS: checking location...";
-  });
-
-  try {
-    const workerIds = [
-      ...new Set(targets.map(target => target.workerId))
-    ];
-
-    const { data: locations, error } = await supabaseClient
-      .from("rider_locations")
-      .select("worker_id, latitude, longitude, updated_at")
-      .in("worker_id", workerIds);
-
-    if (error) throw error;
-
-    const latestLocations = new Map();
-
-    (locations || []).forEach(location => {
-      const previous = latestLocations.get(location.worker_id);
-
-      if (
-        !previous ||
-        new Date(location.updated_at) >
-        new Date(previous.updated_at)
-      ) {
-        latestLocations.set(location.worker_id, location);
-      }
-    });
-
-    targets.forEach(target => {
-      const location = latestLocations.get(target.workerId);
-
-      if (!location) {
-        target.element.textContent =
-          "Rider GPS: waiting for location.";
-        return;
-      }
-
-      const age =
-        Date.now() - new Date(location.updated_at).getTime();
-
-      if (!Number.isFinite(age) || age > 120000 || age < 0) {
-        target.element.textContent =
-          "Rider GPS: location is outdated. Waiting for an update.";
-        return;
-      }
-
-      target.element.textContent =
-        "Rider location: " +
-        Number(location.latitude).toFixed(6) + ", " +
-        Number(location.longitude).toFixed(6) +
-        " — Updated " +
-        new Date(location.updated_at).toLocaleTimeString();
-    });
-
-  } catch (error) {
-    console.error("Rider GPS error:", error);
-
-    targets.forEach(target => {
-      target.element.textContent =
-        "Rider GPS: temporarily unavailable.";
-    });
-  }
-}
-
-myOrdersButton.addEventListener("click", loadMyOrders);
-
-myOrdersBack.addEventListener("click", () => {
-  myOrdersPanel.hidden = true;
-
-  if (myOrdersGpsRefreshTimer) {
-    clearInterval(myOrdersGpsRefreshTimer);
-    myOrdersGpsRefreshTimer = null;
-  }
-});
-
 async function loadMyOrders() {
   myOrdersPanel.hidden = false;
   myOrdersList.replaceChildren();
   myOrdersMessage.textContent = "Loading your orders...";
   if (myOrdersGpsRefreshTimer) {
   clearInterval(myOrdersGpsRefreshTimer);
-  myOrdersGpsRefreshTimer = null;
-}
-
-myOrdersRiderGpsTargets = [];
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -449,6 +361,119 @@ myOrdersRiderGpsTargets = [];
         id,
         restaurant_id,
         delivery_worker_id,
+        delivery_address,
+        food_total,
+        delivery_fee,
+        service_fee,
+        total_amount,
+        payment_status,
+        order_status,
+        created_at,
+        restaurants ( name ),
+        order_items (
+          item_name,
+          unit_price,
+          quantity,
+          line_total
+        )
+      `)
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!orders || orders.length === 0) {
+      myOrdersMessage.textContent =
+        "You have not placed any orders yet.";
+      return;
+    }
+
+    myOrdersMessage.textContent = "";
+
+    orders.forEach(order => {
+      const card = document.createElement("article");
+      card.style.cssText =
+        "background:#fff;padding:18px;margin:14px 0;border-radius:14px;border:1px solid #eee4dc;color:#222;overflow-wrap:anywhere;";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        order.restaurants?.name || "Restaurant";
+
+      const orderNumber = document.createElement("p");
+      orderNumber.textContent =
+        "Order #" + order.id.slice(0, 8).toUpperCase();
+
+      const date = document.createElement("p");
+      date.textContent =
+        "Placed: " + new Date(order.created_at).toLocaleString();
+
+      const itemsHeading = document.createElement("h4");
+      itemsHeading.textContent = "Your Items";
+
+      const itemsList = document.createElement("div");
+
+      (order.order_items || []).forEach(item => {
+        const itemRow = document.createElement("p");
+        itemRow.textContent =
+          `${item.item_name} × ${item.quantity} — ` +
+          `${Number(item.line_total).toFixed(2)} ETB`;
+
+        itemsList.appendChild(itemRow);
+      });
+
+      const divider = document.createElement("hr");
+
+      const foodTotal = document.createElement("p");
+      foodTotal.textContent =
+        "Food subtotal: " +
+        Number(order.food_total).toFixed(2) + " ETB";
+       
+// SEARCH RESTAURANTS
+document.getElementById("search").addEventListener(
+  "input",
+  () => {
+    if (!selectedRestaurant) {
+      renderRestaurants();
+    }
+  }
+);
+
+const myOrdersButton = document.getElementById("my-orders-button");
+const myOrdersPanel = document.getElementById("my-orders-panel");
+const myOrdersList = document.getElementById("my-orders-list");
+const myOrdersMessage = document.getElementById("my-orders-message");
+const myOrdersBack = document.getElementById("my-orders-back");
+
+myOrdersButton.addEventListener("click", loadMyOrders);
+
+myOrdersBack.addEventListener("click", () => {
+  myOrdersPanel.hidden = true;
+});
+
+async function loadMyOrders() {
+  myOrdersPanel.hidden = false;
+  myOrdersList.replaceChildren();
+  myOrdersMessage.textContent = "Loading your orders...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      myOrdersMessage.textContent =
+        "Please sign in to view your orders.";
+      return;
+    }
+
+    const { data: orders, error } = await supabaseClient
+      .from("orders")
+      .select(`
+        id,
+        restaurant_id,
         delivery_address,
         food_total,
         delivery_fee,
@@ -542,20 +567,11 @@ myOrdersRiderGpsTargets = [];
       const address = document.createElement("p");
       address.textContent =
         "Delivery address: " + order.delivery_address;
-      const riderLocation = document.createElement("p");
-riderLocation.textContent = "Rider GPS: not available.";
 
-const activeOrder = ![
-  "delivered",
-  "cancelled"
-].includes(String(order.order_status).toLowerCase());
-
-if (activeOrder && order.delivery_worker_id) {
-  myOrdersRiderGpsTargets.push({
-    workerId: order.delivery_worker_id,
-    element: riderLocation
-  });
-}
+      const tracking = document.createElement("p");
+      tracking.textContent =
+        "Delivery tracking: Follow your order status here. " +
+        "Your rider's private GPS coordinates are not displayed.";
 
       card.append(
         title,
@@ -571,23 +587,11 @@ if (activeOrder && order.delivery_worker_id) {
         payment,
         status,
         address,
-        riderLocation
-        );
+        tracking
+      );
 
       myOrdersList.appendChild(card);
     });
-
-  await refreshMyOrderRiderLocations();
-
-if (myOrdersGpsRefreshTimer) {
-  clearInterval(myOrdersGpsRefreshTimer);
-}
-
-myOrdersGpsRefreshTimer = setInterval(() => {
-  if (!myOrdersPanel.hidden) {
-    refreshMyOrderRiderLocations();
-  }
-}, 30000); 
 
   } catch (error) {
     console.error("Order history error:", error);
