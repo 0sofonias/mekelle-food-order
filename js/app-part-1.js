@@ -1068,6 +1068,18 @@ grandTotalValue.textContent = "Not available";
       (straightDistance * 1.4).toFixed(2)
     );
 
+    // ESTIMATED DELIVERY TIME
+const preparationTime = Math.max(
+  ...cart.map(item => Number(item.preparation_time_minutes) || 15)
+);
+
+const estimatedTravelMinutes = Math.ceil(
+  (estimatedDistance / 20) * 60
+);
+
+const estimatedDeliveryMinutes =
+  preparationTime + estimatedTravelMinutes + 5;
+
     if (
       !Number.isFinite(estimatedDistance) ||
       estimatedDistance <= 0 ||
