@@ -980,6 +980,13 @@ const routeFee = document.createElement("p");
 routeFee.textContent =
   "Delivery fee: Waiting for location";
 
+const routeTime = document.createElement("p");
+routeTime.textContent =
+  "Estimated delivery time: Waiting for location";
+
+routeTime.style.cssText =
+  "font-size:15px;font-weight:700;color:#244b80;margin:10px 0 0;";
+
 routeDistance.style.cssText =
   "font-size:14px;color:#555;margin:8px 0;";
 
