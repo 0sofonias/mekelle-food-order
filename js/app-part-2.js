@@ -965,8 +965,7 @@ console.log("Storage upload diagnostic:", {
     document.getElementById("restaurant-item-description").value = "";
     document.getElementById("restaurant-item-price").value = "";
     document.getElementById("restaurant-item-category").value = "";
-    document.getElementById("restaurant-item-preparation-time").value = "15";
-
+    document.getElementById("restaurant-item-preparation-time").value = "";
     restaurantItemImage.value = "";
 
     if (restaurantSelectedPhotoUrl) {
