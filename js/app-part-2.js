@@ -362,6 +362,9 @@ async function loadMyOrders() {
       .select(`
         id,
         restaurant_id,
+        delivery_worker_id,
+        customer_latitude,
+        customer_longitude,
         delivery_address,
         food_total,
         delivery_fee,
