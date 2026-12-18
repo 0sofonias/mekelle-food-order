@@ -740,7 +740,17 @@ async function loadDeliveryHistory() {
 }
    
   refreshButton.addEventListener("click", loadDeliveries);
-  locationButton.addEventListener("click", shareLocation);
+locationButton.addEventListener("click", shareLocation);
+
+window.supabaseClient?.auth.onAuthStateChange(
+  (event, session) => {
+    if (session?.user) {
+      startRiderGpsRefresh();
+    } else {
+      stopRiderGpsRefresh();
+    }
+  }
+);
 
   if (window.supabaseClient) {
     window.supabaseClient.auth.onAuthStateChange(function () {
