@@ -607,137 +607,183 @@ function stopRiderGpsRefresh() {
   }
 }
 
+
 async function loadDeliveryHistory() {
-  historyContainer.replaceChildren();
+  const container =
+    document.getElementById("mfo-rider-history-list");
+
+  if (!container || !window.supabaseClient) return;
+
+  const { data: authData, error: authError } =
+    await window.supabaseClient.auth.getUser();
+
+  const user = authData?.user;
+
+  if (authError || !user) {
+    container.innerHTML =
+      "<p>Please sign in to view delivery history.</p>";
+    return;
+  }
+
+  container.innerHTML = "<p>Loading delivery history...</p>";
 
   try {
-    const user = await getUser();
-    say("Loading your completed deliveries...");
-
-    const { data, error } = await window.supabaseClient
-      .from("delivery_assignments")
-      .select(`
-        id,
-        order_id,
-        worker_id,
-        status,
-        delivered_at,
-        orders (
+    const { data: assignments, error } =
+      await window.supabaseClient
+        .from("delivery_assignments")
+        .select(`
           id,
-          delivery_fee,
-          restaurants (
-            name
+          order_id,
+          worker_id,
+          status,
+          delivered_at,
+          orders (
+            id,
+            restaurants (name)
           )
-        )
-      `)
-      .eq("worker_id", user.id)
-      .eq("status", "delivered")
-      .not("delivered_at", "is", null)
-      .order("delivered_at", { ascending: false });
+        `)
+        .eq("worker_id", user.id)
+        .eq("status", "delivered")
+        .not("delivered_at", "is", null)
+        .order("delivered_at", { ascending: false });
 
     if (error) throw error;
 
-    const history = data || [];
-
-    if (!history.length) {
-      say("No completed deliveries yet.");
-      const emptyMessage = document.createElement("p");
-      emptyMessage.textContent =
-        "Your completed deliveries will appear here.";
-      historyContainer.appendChild(emptyMessage);
+    if (!assignments || assignments.length === 0) {
+      container.innerHTML =
+        "<p>No completed deliveries yet.</p>";
       return;
     }
 
-    const dateGroups = new Map();
+    const orderIds = [
+      ...new Set(assignments.map(a => a.order_id))
+    ];
 
-    history.forEach(function (assignment) {
-      const completedDate = new Date(assignment.delivered_at);
+    const [
+      earningsResult,
+      tipsResult,
+      allocationsResult
+    ] = await Promise.all([
+      window.supabaseClient
+        .from("worker_earnings")
+        .select("order_id, worker_id, amount, status, paid_at")
+        .eq("worker_id", user.id)
+        .in("order_id", orderIds),
 
-      if (Number.isNaN(completedDate.getTime())) return;
+      window.supabaseClient
+        .from("rider_tips")
+        .select("order_id, worker_id, amount, status, paid_at")
+        .eq("worker_id", user.id)
+        .in("order_id", orderIds),
 
-      const dateKey = [
-        completedDate.getFullYear(),
-        String(completedDate.getMonth() + 1).padStart(2, "0"),
-        String(completedDate.getDate()).padStart(2, "0")
-      ].join("-");
+      window.supabaseClient
+        .from("payment_allocations")
+        .select("id, order_id, recipient_id, recipient_type, amount, status, settled_at")
+        .eq("recipient_id", user.id)
+        .eq("recipient_type", "delivery_worker")
+        .in("order_id", orderIds)
+    ]);
 
-      if (!dateGroups.has(dateKey)) {
-        const section = document.createElement("section");
-        section.className = "mfo-rider-history-day";
+    if (earningsResult.error) throw earningsResult.error;
+    if (tipsResult.error) throw tipsResult.error;
+    if (allocationsResult.error) throw allocationsResult.error;
 
-        const heading = document.createElement("h3");
-        heading.textContent = completedDate.toLocaleDateString(
-          undefined,
-          {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-          }
-        );
+    const allocationIds =
+      (allocationsResult.data || []).map(a => a.id);
 
-        const list = document.createElement("div");
-        list.className = "mfo-rider-history-list";
+    let settlements = [];
 
-        section.appendChild(heading);
-        section.appendChild(list);
-        historyContainer.appendChild(section);
+    if (allocationIds.length > 0) {
+      const { data, error: settlementError } =
+        await window.supabaseClient
+          .from("payout_settlements")
+          .select("allocation_id, recipient_id, amount, tip_amount, status, settled_at")
+          .eq("recipient_id", user.id)
+          .eq("recipient_type", "delivery_worker")
+          .in("allocation_id", allocationIds);
 
-        dateGroups.set(dateKey, list);
-      }
+      if (settlementError) throw settlementError;
 
-      const order = assignment.orders || {};
-      const card = document.createElement("article");
-      card.className = "mfo-rider-history-card";
+      settlements = data || [];
+    }
 
-      const orderTitle = document.createElement("h4");
-      const orderReference = String(
-        assignment.order_id || order.id || ""
-      ).slice(-8);
+    const money = value =>
+      `${Number(value || 0).toFixed(2)} ETB`;
 
-      orderTitle.textContent =
-        "Order #" + (orderReference || "Unknown");
+    container.innerHTML = assignments.map(assignment => {
+      const orderId = assignment.order_id;
 
-      const restaurant = document.createElement("p");
-      restaurant.textContent =
-        "Restaurant: " +
-        (order.restaurants?.name || "Restaurant");
+      const earning = (earningsResult.data || []).find(
+        item => item.order_id === orderId
+      );
 
-      const fee = document.createElement("p");
-      fee.textContent =
-        "Delivery fee: " +
-        Number(order.delivery_fee || 0).toLocaleString() +
-        " ETB";
+      const tip = (tipsResult.data || []).find(
+        item => item.order_id === orderId
+      );
 
-      const time = document.createElement("p");
-      time.textContent =
-        "Completed: " +
-        completedDate.toLocaleTimeString(undefined, {
-          hour: "numeric",
-          minute: "2-digit"
-        });
+      const allocation = (allocationsResult.data || []).find(
+        item => item.order_id === orderId
+      );
 
-      const status = document.createElement("p");
-      status.textContent = "Status: Completed";
+      const settlement = allocation
+        ? settlements.find(
+            item => item.allocation_id === allocation.id
+          )
+        : null;
 
-      card.appendChild(orderTitle);
-      card.appendChild(restaurant);
-      card.appendChild(fee);
-      card.appendChild(time);
-      card.appendChild(status);
+      const deliveryAmount = Number(earning?.amount || 0);
+      const tipAmount = Number(tip?.amount || 0);
 
-      dateGroups.get(dateKey).appendChild(card);
-    });
+      const totalAmount = settlement
+        ? Number(settlement.amount || 0)
+        : deliveryAmount + tipAmount;
 
-    say("Completed deliveries: " + history.length);
+      const payoutStatus =
+        settlement?.status ||
+        earning?.status ||
+        tip?.status ||
+        "pending";
+
+      const isPaid =
+        payoutStatus === "paid" &&
+        Boolean(settlement?.settled_at || earning?.paid_at || tip?.paid_at);
+
+      const statusLabel = isPaid
+        ? "Paid"
+        : payoutStatus === "eligible"
+          ? "Eligible for payout — Not paid"
+          : `Payout status: ${payoutStatus}`;
+
+      const restaurant =
+        assignment.orders?.restaurants?.name ||
+        "Restaurant";
+
+      const completedAt = assignment.delivered_at
+        ? new Date(assignment.delivered_at).toLocaleString()
+        : "";
+
+      return `
+        <div class="mfo-history-card">
+          <h4>Order #${orderId.slice(-8)}</h4>
+          <p>Restaurant: ${restaurant}</p>
+          <p>Completed: ${completedAt}</p>
+          <p>Status: Completed</p>
+          <hr>
+          <p>Delivery earnings: ${money(deliveryAmount)}</p>
+          <p>Rider tip: ${money(tipAmount)}</p>
+          <p><strong>Total payout: ${money(totalAmount)}</strong></p>
+          <p>Payout: ${statusLabel}</p>
+        </div>
+      `;
+    }).join("");
 
   } catch (error) {
-    say(
-      "Could not load delivery history: " +
-      (error.message || "Unknown error")
-    );
+    console.error("Rider history error:", error);
+    container.innerHTML =
+      "<p>Could not load delivery history. Please try again.</p>";
   }
 }
+
    
   refreshButton.addEventListener("click", loadDeliveries);
 locationButton.addEventListener("click", function () {
