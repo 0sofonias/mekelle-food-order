@@ -372,6 +372,7 @@ async function loadMyOrders() {
         total_amount,
         payment_status,
         order_status,
+        received_at,
         created_at,
         restaurants ( name ),
         order_items (
@@ -464,7 +465,61 @@ async function loadMyOrders() {
         "Delivery tracking: Follow your order status here. " +
         "Your rider's private GPS coordinates are not displayed.";
 
-      card.append(
+            // CUSTOMER RECEIPT CONFIRMATION
+      let confirmReceiptButton = null;
+
+      if (
+        order.payment_status === "paid" &&
+        order.order_status === "delivered" &&
+        !order.received_at
+      ) {
+        confirmReceiptButton = document.createElement("button");
+        confirmReceiptButton.type = "button";
+        confirmReceiptButton.textContent = "Confirm Receipt";
+        confirmReceiptButton.style.cssText =
+          "display:block;width:100%;padding:14px;margin-top:14px;" +
+          "border:0;border-radius:10px;background:#16803c;" +
+          "color:white;font-weight:bold;font-size:16px;cursor:pointer;";
+
+        confirmReceiptButton.addEventListener("click", async () => {
+          if (!window.confirm(
+            "Have you received this order? Confirming will make the rider's earnings eligible for payout."
+          )) {
+            return;
+          }
+
+          confirmReceiptButton.disabled = true;
+          confirmReceiptButton.textContent = "Confirming...";
+          myOrdersMessage.textContent = "Confirming receipt...";
+
+          try {
+            const { error } = await supabaseClient.rpc(
+              "confirm_order_received",
+              {
+                p_order_id: order.id
+              }
+            );
+
+            if (error) throw error;
+
+            myOrdersMessage.textContent =
+              "Receipt confirmed successfully. Rider earnings are now eligible for payout.";
+
+            await loadMyOrders();
+
+          } catch (error) {
+            console.error("Receipt confirmation error:", error);
+
+            myOrdersMessage.textContent =
+              "Could not confirm receipt: " + error.message;
+
+            confirmReceiptButton.disabled = false;
+            confirmReceiptButton.textContent = "Confirm Receipt";
+          }
+        });
+      }
+
+            card.append(
         title,
         orderNumber,
         date,
@@ -480,6 +535,10 @@ async function loadMyOrders() {
         address,
         tracking
       );
+
+      if (confirmReceiptButton) {
+        card.appendChild(confirmReceiptButton);
+      }
 
       myOrdersList.appendChild(card);
     });
