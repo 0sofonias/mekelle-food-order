@@ -610,7 +610,7 @@ function stopRiderGpsRefresh() {
 
 async function loadDeliveryHistory() {
   const container =
-    document.getElementById("mfo-rider-history-list");
+    document.getElementById("mfo-rider-history");
 
   if (!container || !window.supabaseClient) return;
 
