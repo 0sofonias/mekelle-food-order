@@ -777,11 +777,14 @@ async function loadDeliveryHistory() {
       `;
     }).join("");
 
-  } catch (error) {
-    console.error("Rider history error:", error);
-    container.innerHTML =
-      "<p>Could not load delivery history. Please try again.</p>";
-  }
+} catch (error) {
+  console.error("Rider history error:", error);
+
+  container.innerHTML = `
+    <p>History error:</p>
+    <p>${String(error?.message || error)}</p>
+  `;
+}
 }
 
    
